@@ -27,7 +27,10 @@ body {
   font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
+.nowrap1 td:first-child, .nowrap1 th:first-child, .nowrap2 td:nth-child(2), .nowrap2 th:nth-child(2) { white-space: nowrap; }
 #stage { position: fixed; inset: 0; display: grid; place-items: center; }
 #deck { position: relative; width: 1280px; height: 720px; transform-origin: center center; }
 .slide {
@@ -146,7 +149,7 @@ body.overview #notes, body.overview #help { display: none; }
   <div style="display:flex; gap:40px; margin-top:40px">
     <div class="stat"><span class="big">106만</span><span class="label">거래 행 (1,067,371 × 8열)</span></div>
     <div class="stat"><span class="big">2,000</span><span class="label">상품 이미지 (80 × 60)</span></div>
-    <div class="stat"><span class="big">6</span><span class="label">RFM 세그먼트 (고객 5,838명)</span></div>
+    <div class="stat"><span class="big">6</span><span class="label">RFM 세그먼트 (고객 5,832명)</span></div>
   </div>
   <p class="muted small" style="margin-top:44px">github.com/ashofrondol/codyssey_A1-1 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
   <div class="speaker"><ul>
@@ -164,7 +167,7 @@ body.overview #notes, body.overview #help { display: none; }
   <div class="cols c3" style="margin-top:18px; flex:0">
     <div class="box blue"><h3>무엇을</h3><p class="small">UCI Online Retail II(거래) + Fashion Product Images(상품·이미지). 서로 연결 키가 없어 <b>두 흐름</b>으로 분석</p></div>
     <div class="box orange"><h3>어떻게</h3><p class="small"><code>DataAnalyzer</code> 한 클래스로 로드·전처리·피처·통계·RFM. 피처 계산은 반복문 없는 <b>NumPy 배열 연산</b></p></div>
-    <div class="box green"><h3>그래서</h3><p class="small">VIP 21.8%가 매출 <b>69.1%</b>. 예전 단골 At Risk 828명이 1년 가까이 미방문 → 먼저 되찾을 대상</p></div>
+    <div class="box green"><h3>그래서</h3><p class="small">VIP 21.8%가 매출 <b>69.1%</b>. 예전 단골 At Risk 826명이 1년 가까이 미방문 → 먼저 되찾을 대상</p></div>
   </div>
   <div class="speaker"><ul>
     <li>수집 → 탐색 → 정제 → 피처 → 통계·시각화 → 세분화 → 의사결정 7단계입니다.</li>
@@ -189,6 +192,62 @@ body.overview #notes, body.overview #help { display: none; }
     <li>노트북 1-1, 1-2절에서 info(), describe(), head()로 shape와 dtypes를 출력합니다.</li>
     <li>Kaggle 원본은 로그인이 필요해서 Hugging Face 미러에서 상품 2,000개를 시드 42로 뽑았습니다. 다운로드는 scripts/download_data.py 한 줄로 재현됩니다.</li>
     <li>엑셀을 openpyxl 없이 표준 라이브러리 zipfile로 읽었습니다(허용 라이브러리 제약).</li>
+  </ul></div>
+</section>
+
+<!-- 3-1. 컬럼 사전: 거래 -->
+<section class="slide" data-title="컬럼 사전: 거래">
+  <div class="kicker">데이터 설명 · 컬럼 사전</div>
+  <h2>거래 데이터: 한 행 = 한 주문 안의 상품 한 줄</h2>
+  <table class="xs">
+    <tr><th>컬럼</th><th>뜻</th><th>유형</th><th>예시</th><th>쓰는 곳</th><th>주의</th></tr>
+    <tr><td><code>Invoice</code></td><td>주문 번호</td><td>범주</td><td>489434</td><td>Frequency (주문 53,628건)</td><td><b>C로 시작 = 취소</b>(19,494행), A = 회계 조정(6행)</td></tr>
+    <tr><td><code>StockCode</code></td><td>상품 코드</td><td>범주</td><td>85048, 79323P</td><td>그룹 대치의 그룹</td><td>숫자 5자리로 시작. POST·M 등 비상품 26종 제외</td></tr>
+    <tr><td><code>Description</code></td><td>상품명</td><td>텍스트</td><td>PINK CHERRY LIGHTS</td><td>단어 수·글자 수</td><td>4,382칸 결측, check·damaged 같은 메모 섞임</td></tr>
+    <tr><td><code>Quantity</code></td><td>수량 (개)</td><td>수치</td><td>12</td><td>금액, 이상치</td><td>취소는 음수, 최대 80,995는 바로 취소</td></tr>
+    <tr><td><code>InvoiceDate</code></td><td>주문 일시</td><td>날짜</td><td>2009-12-01 07:45</td><td>Recency, 월별, 코호트</td><td>2009-12-01 ~ 2011-12-09</td></tr>
+    <tr><td><code>Price</code></td><td>단가 (£)</td><td>수치</td><td>6.95</td><td>금액, 이상치</td><td>0 이하는 판매 아님</td></tr>
+    <tr><td><code>Customer ID</code></td><td>고객 번호</td><td>범주</td><td>13085</td><td>RFM 고객 단위 (5,942명)</td><td>22.8% 결측 → RFM에서만 제외</td></tr>
+    <tr><td><code>Country</code></td><td>나라</td><td>범주</td><td>United Kingdom</td><td>이탈 피처 <code>is_uk</code></td><td>43개국, 영국 91.9%</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px">새로 만든 열: <code>amount</code> = Quantity × Price (거래 한 줄의 금액)</p>
+  <div class="speaker"><ul>
+    <li>Invoice, StockCode, Customer ID는 숫자처럼 보여도 이름표라 평균이나 이상치를 계산하지 않습니다.</li>
+    <li>취소 주문은 Invoice 앞의 C로 구분하고, RFM에서는 순 구매 금액으로 상쇄했습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 3-2. 컬럼 사전: 상품과 파생 -->
+<section class="slide" data-title="컬럼 사전: 상품·파생">
+  <div class="kicker">데이터 설명 · 컬럼 사전</div>
+  <h2>상품 데이터와 분석에서 새로 만든 열</h2>
+  <div class="cols c2">
+    <table class="xs">
+      <tr><th>컬럼</th><th>뜻</th><th>값</th></tr>
+      <tr><td><code>id</code></td><td>상품 번호 = 이미지 파일 이름</td><td>2,000개</td></tr>
+      <tr><td><code>gender</code></td><td>대상 성별</td><td>Men, Women, Unisex, Boys, Girls</td></tr>
+      <tr><td><code>masterCategory</code></td><td>대분류</td><td>의류 1,000 · 액세서리 499 · 신발 403 · 화장품류 94 · 사은품 4</td></tr>
+      <tr><td><code>subCategory</code> / <code>articleType</code></td><td>중분류 / 소분류</td><td>32종 / 93종</td></tr>
+      <tr><td><code>baseColour</code></td><td>대표 색상</td><td>41종</td></tr>
+      <tr><td><code>season</code> / <code>usage</code></td><td>시즌 / 용도</td><td>4종 / 6종</td></tr>
+      <tr><td><code>year</code></td><td>출시 연도</td><td>2010 ~ 2018</td></tr>
+      <tr><td><code>productDisplayName</code></td><td>상품명</td><td>Enroute Kids Girls Pink Sandals</td></tr>
+      <tr><td><code>image_path</code></td><td>이미지 경로</td><td>대부분 80 × 60 컬러 JPG</td></tr>
+    </table>
+    <table class="xs">
+      <tr><th>새 컬럼</th><th>뜻</th></tr>
+      <tr><td><code>img_mean</code></td><td>이미지 밝기 평균 (0 검정 ~ 1 흰색)</td></tr>
+      <tr><td><code>img_std</code></td><td>이미지 대비 (밝기 표준편차)</td></tr>
+      <tr><td><code>name_word_count</code> <code>name_char_length</code></td><td>상품명 단어 수, 글자 수</td></tr>
+      <tr><td><code>edge_strength</code> <code>dark_ratio</code> <code>white_ratio</code></td><td>(보너스) 윤곽의 양, 어두운·흰 픽셀 비율</td></tr>
+      <tr><td><code>Recency</code> <code>Frequency</code> <code>Monetary</code></td><td>마지막 구매 후 날 수, 주문 수, 순 구매 금액</td></tr>
+      <tr><td><code>R</code> <code>F</code> <code>M</code> <code>RFM_score</code></td><td>순위 5등분 1~5점, 세 점수의 합</td></tr>
+      <tr><td><code>segment</code></td><td>VIP, Loyal, Potential, New, At Risk, Churned</td></tr>
+    </table>
+  </div>
+  <div class="speaker"><ul>
+    <li>상품 데이터의 한 행은 상품 하나입니다. 거래 데이터와는 연결 키가 없어 따로 분석했습니다.</li>
+    <li>사은품(Free Items)은 4개뿐이라 카테고리별 비교에서 표본이 너무 작다는 점을 같이 봤습니다.</li>
   </ul></div>
 </section>
 
@@ -265,6 +324,75 @@ body.overview #notes, body.overview #help { display: none; }
   <div class="speaker"><ul>
     <li>모든 차트에 제목과 축 레이블이 있고, 한글 글꼴을 설정했습니다.</li>
     <li>꼬리가 긴 금액은 로그 축, 범주가 섞인 산점도는 색, 겹치는 점은 투명도로 처리했습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 6-1. 왜 이 그래프인가 -->
+<section class="slide" data-title="왜 이 그래프인가">
+  <div class="kicker"><span class="tag">항목 1</span>그래프를 고른 근거</div>
+  <h2>질문에서 그래프를 고르고, 정확히 읽히는 방법으로 그렸다</h2>
+  <div class="cols c21">
+    <table class="xs nowrap1 nowrap2">
+      <tr><th>그래프</th><th>질문</th><th>왜 이 그래프 (대안 대비)</th><th>보여 준 것</th></tr>
+      <tr><td>히스토그램</td><td>어떻게 퍼졌나?</td><td>분포 모양 통째로. 박스플롯은 요약값 5개뿐</td><td>로그 축에서 종 모양, 꼬리가 길다</td></tr>
+      <tr><td>박스플롯</td><td>튀는 값은?</td><td>IQR 규칙과 <b>같은 기준</b>을 그림</td><td>경계 38.06 위로 168,469까지</td></tr>
+      <tr><td>막대그래프</td><td>범주별 크기?</td><td>같은 기준선의 길이. 파이는 1.2% vs 1.5% 구분 어려움</td><td>고객 22% → 매출 69%</td></tr>
+      <tr><td>히트맵</td><td>여러 쌍을 한눈에?</td><td>n × n 표를 색으로. 칸에 숫자 함께</td><td>R5·F5 564명, R1·F1 513명</td></tr>
+      <tr><td>산점도</td><td>함께 움직이나?</td><td>점 하나 = 고객 하나. 상관계수가 숨기는 모양</td><td>빈도↑ 금액↑, VIP 오른쪽 위</td></tr>
+      <tr><td>라인차트</td><td>시간에 따라?</td><td>점을 이어 흐름이 보임</td><td>두 해 모두 11월 최고</td></tr>
+    </table>
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div class="box blue">
+        <h3>그려 봐야 한다 (Anscombe, 1973)</h3>
+        <p class="xs" style="margin:0">평균·상관(0.816)·회귀선이 같은 네 데이터가 그려 보면 직선, 곡선, 극단값, 세로줄로 전혀 다르다</p>
+      </div>
+      <div class="box orange">
+        <h3>눈이 정확한 순서 (Cleveland & McGill, 1984)</h3>
+        <p class="xs" style="margin:0"><b>위치 &gt; 길이</b> &gt; 각도 &gt; 면적 &gt; 색<br>→ 파이 대신 막대, 히트맵엔 숫자 표기</p>
+      </div>
+      <div class="box">
+        <h3>설계 선택</h3>
+        <p class="xs" style="margin:0">꼬리가 긴 값은 로그 축 · 겹치는 점은 투명도 · 세그먼트 색은 모든 그림에서 같게 · 두 y축은 "함께 오르내리는가"만 해석 · 3D·장식 없음 (Tufte, 1983)</p>
+      </div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>명세의 6종 차트를 "그리라니까" 그린 것이 아니라, 각각 다른 질문에 답하도록 골랐습니다.</li>
+    <li>파이차트를 쓰지 않은 이유: 각도는 길이보다 부정확해서 Potential 1.2%와 New 1.5% 같은 작은 차이를 구분하기 어렵습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 6-2. 시각화의 역사 -->
+<section class="slide" data-title="시각화의 역사">
+  <div class="kicker">배경 · 시각화와 분석 방법의 역사</div>
+  <h2>이 과제의 그래프는 어디서 왔나</h2>
+  <div class="cols c2">
+    <table class="xs">
+      <tr><th>시기</th><th>사건</th></tr>
+      <tr><td>1786 · 1801</td><td>Playfair: <b>라인차트, 막대그래프</b>, 파이차트</td></tr>
+      <tr><td>1833</td><td>Herschel: 두 축에 점을 찍은 <b>산점도</b>의 이른 예</td></tr>
+      <tr><td>1854 · 1858</td><td>Snow 콜레라 지도, Nightingale 사망 원인 도표 → 그림이 원인을 찾고 설득</td></tr>
+      <tr><td>1873</td><td>Loua: 색칠한 통계표 = <b>히트맵</b>의 이른 예</td></tr>
+      <tr><td>1880년대 · 1891</td><td>Galton 산점도로 회귀·상관, Pearson이 <b>히스토그램</b> 이름 붙임</td></tr>
+      <tr><td>1970 ~ 1977</td><td>Tukey: <b>박스플롯</b>과 EDA</td></tr>
+      <tr><td>1973 · 1984</td><td>Anscombe "그려 봐야 한다", Cleveland·McGill "위치 &gt; 길이 &gt; 각도"</td></tr>
+      <tr><td>2003 · 2010년대</td><td>Matplotlib, 인터랙티브 차트(Plotly 등)</td></tr>
+    </table>
+    <table class="xs">
+      <tr><th>시기</th><th>분석 방법</th></tr>
+      <tr><td>1896 · 1904</td><td>Pearson 상관계수, Spearman 순위 상관</td></tr>
+      <tr><td>1890s ~ 1940s</td><td>Pareto 80/20, Juran "중요한 소수" → VIP 22% = 매출 69%</td></tr>
+      <tr><td>1925 ~ 1935</td><td>Fisher 무작위 배정 실험 → 오늘의 <b>A/B 테스트</b></td></tr>
+      <tr><td>1965</td><td>Ryder 코호트 → 재구매율 분석</td></tr>
+      <tr><td>1976</td><td>Rubin 결측 분류 (MCAR · MAR · MNAR)</td></tr>
+      <tr><td>1990년대</td><td>카탈로그 회사의 <b>RFM</b> (Hughes 1994)</td></tr>
+      <tr><td>1999 ~ 2000</td><td><b>CRISP-DM</b>: 이해 → 준비 → 모델 → 평가 → 배포</td></tr>
+      <tr><td>2006 · 2009</td><td>NumPy 1.0, pandas 공개</td></tr>
+    </table>
+  </div>
+  <p class="small" style="margin-top:14px"><b>흐름</b>: 숫자를 그림으로 바꾸는 법 발명 → 그림으로 탐색하라(EDA) → 어떤 그림이 정확한지 실험 → 이 과제의 그래프 선택 기준</p>
+  <div class="speaker"><ul>
+    <li>대부분의 도구가 "데이터가 생각보다 지저분하고 고르지 않다"는 문제에서 나왔습니다. 이 과제의 데이터(도매, 취소, 비회원)가 바로 그런 데이터입니다.</li>
   </ul></div>
 </section>
 
@@ -580,10 +708,10 @@ df[column] = df[column].fillna(fill)</pre>
       <table class="small">
         <tr><th>방법</th><th class="num">R</th><th class="num">F</th><th class="num">M</th></tr>
         <tr><td>원래 값</td><td class="num">0%</td><td class="num">0%</td><td class="num">100%</td></tr>
-        <tr><td>Min-Max</td><td class="num">98%</td><td class="num">1%</td><td class="num">1%</td></tr>
-        <tr><td>로버스트</td><td class="num">1%</td><td class="num">9%</td><td class="num">90%</td></tr>
-        <tr><td>표준화</td><td class="num">37%</td><td class="num">34%</td><td class="num">28%</td></tr>
-        <tr class="em"><td>로그 → 표준화</td><td class="num">33%</td><td class="num">33%</td><td class="num">34%</td></tr>
+        <tr><td>Min-Max</td><td class="num">98%</td><td class="num">2%</td><td class="num">1%</td></tr>
+        <tr><td>로버스트</td><td class="num">0%</td><td class="num">7%</td><td class="num">93%</td></tr>
+        <tr><td>표준화</td><td class="num">31%</td><td class="num">33%</td><td class="num">36%</td></tr>
+        <tr class="em"><td>로그 → 표준화</td><td class="num">33%</td><td class="num">33%</td><td class="num">33%</td></tr>
       </table>
       <p class="xs muted" style="margin-top:8px">고객 2만 쌍의 거리(제곱)에서 각 값이 차지하는 비중</p>
       <ul class="xs">
@@ -613,12 +741,12 @@ rfm[<span class="k">"R"</span>] = pd.qcut(
       <div class="imgwrap" style="margin-top:12px; max-height:220px"><figure style="width:100%"><img src="figures/fig05_rfm_scoring.png" alt="RFM 점수"></figure></div>
     </div>
     <ul class="small">
-      <li><b>순위로</b>: 금액이 0 ~ 578,409라 값 범위로 나누면 거의 다 1점. 순위면 극단값 한 명이 체계를 못 흔들고, 일·회·파운드를 같은 1~5점으로 비교</li>
+      <li><b>순위로</b>: 금액이 2.90 ~ 578,409라 값 범위로 나누면 거의 다 1점. 순위면 극단값 한 명이 체계를 못 흔들고, 일·회·파운드를 같은 1~5점으로 비교</li>
       <li><b>rank 먼저</b>: 주문 1회 고객이 많아 같은 값이 경계에 걸리면 구간이 깨짐</li>
-      <li><b>5분위</b>: 3등분은 "보통"이 너무 넓고, 10등분은 구간당 약 580명으로 너무 잘게 나뉨. 구간당 약 1,168명</li>
+      <li><b>5분위</b>: 3등분은 "보통"이 너무 넓고, 10등분은 구간당 약 580명으로 너무 잘게 나뉨. 구간당 약 1,166명</li>
       <li><b>Recency는 반대</b>: 작을수록 최근 → 높은 점수</li>
       <li><b>F = 주문 수</b>: 한 주문의 30줄도 1번 (행 수면 도매 빈도가 부풀려짐)</li>
-      <li><b>M = 순 구매 금액</b>: 취소 반영, 2,408명 금액 감소, 14명 제외</li>
+      <li><b>M = 순 구매 금액</b>: 취소 반영, 2,402명 금액 감소, 20명 제외</li>
     </ul>
   </div>
   <div class="speaker"><ul>
@@ -634,11 +762,11 @@ rfm[<span class="k">"R"</span>] = pd.qcut(
     <table class="small">
       <tr><th>세그먼트</th><th class="num">고객 수</th><th class="num">Recency</th><th class="num">주문</th><th class="num">평균 금액</th><th class="num">매출 비중</th></tr>
       <tr class="em"><td>VIP</td><td class="num">1,274 (21.8%)</td><td class="num">19일</td><td class="num">17.1회</td><td class="num">8,869</td><td class="num">69.1%</td></tr>
-      <tr><td>Loyal</td><td class="num">1,401 (24.0%)</td><td class="num">70일</td><td class="num">5.4회</td><td class="num">1,837</td><td class="num">15.7%</td></tr>
-      <tr><td>Potential</td><td class="num">382 (6.5%)</td><td class="num">105일</td><td class="num">1.4회</td><td class="num">526</td><td class="num">1.2%</td></tr>
-      <tr><td>New</td><td class="num">446 (7.6%)</td><td class="num">27일</td><td class="num">1.5회</td><td class="num">539</td><td class="num">1.5%</td></tr>
-      <tr><td>At Risk</td><td class="num">828 (14.2%)</td><td class="num">366일</td><td class="num">5.0회</td><td class="num">1,738</td><td class="num">8.8%</td></tr>
-      <tr><td>Churned</td><td class="num">1,507 (25.8%)</td><td class="num">456일</td><td class="num">1.3회</td><td class="num">404</td><td class="num">3.7%</td></tr>
+      <tr><td>Loyal</td><td class="num">1,399 (24.0%)</td><td class="num">70일</td><td class="num">5.4회</td><td class="num">1,839</td><td class="num">15.7%</td></tr>
+      <tr><td>Potential</td><td class="num">380 (6.5%)</td><td class="num">105일</td><td class="num">1.4회</td><td class="num">529</td><td class="num">1.2%</td></tr>
+      <tr><td>New</td><td class="num">446 (7.6%)</td><td class="num">27일</td><td class="num">1.5회</td><td class="num">540</td><td class="num">1.5%</td></tr>
+      <tr><td>At Risk</td><td class="num">826 (14.2%)</td><td class="num">366일</td><td class="num">5.0회</td><td class="num">1,740</td><td class="num">8.8%</td></tr>
+      <tr><td>Churned</td><td class="num">1,507 (25.8%)</td><td class="num">456일</td><td class="num">1.3회</td><td class="num">405</td><td class="num">3.7%</td></tr>
     </table>
     <div class="imgwrap"><figure style="width:100%"><img src="../outputs/rfm_segments_bar.png" alt="세그먼트 막대"></figure></div>
   </div>
@@ -661,9 +789,9 @@ rfm[<span class="k">"R"</span>] = pd.qcut(
       <p class="xs"><b>검증</b> 도매/개인 고객 유형 데이터 필요 (도매면 결제 조건·배송 혜택이 더 효과적일 수도)</p>
     </div>
     <div class="box orange">
-      <h3>② At Risk 828명</h3>
+      <h3>② At Risk 826명</h3>
       <p class="xs"><b>근거</b> 평균 5.0회 주문했지만 366일 미방문, 순 구매 금액 합 144만 파운드(8.8%)</p>
-      <p class="xs"><b>실행</b> 과거 구매 상품 재입고 안내 + 복귀 쿠폰 → 10%(약 83명)만 돌아와도 1명당 약 1,738파운드</p>
+      <p class="xs"><b>실행</b> 과거 구매 상품 재입고 안내 + 복귀 쿠폰 → 10%(약 83명)만 돌아와도 1명당 약 1,740파운드</p>
       <p class="xs"><b>검증</b> 폐업·거래처 변경이면 효과 없음 → 이탈 사유 설문, 경쟁사 가격</p>
     </div>
     <div class="box green">
@@ -717,7 +845,7 @@ rfm[<span class="k">"R"</span>] = pd.qcut(
       <ul class="xs">
         <li>예전엔 단골: 평균 5.0회 (Loyal 5.4회와 비슷)</li>
         <li>지금은 안 옴: 평균 366일</li>
-        <li>걸린 돈: 144만 파운드, 1명 1,738파운드</li>
+        <li>걸린 돈: 144만 파운드, 1명 1,740파운드</li>
         <li>VIP는 지금도 옴(19일) → 급하지 않음</li>
         <li>Churned는 원래 거의 안 삼 → 얻을 게 적음</li>
       </ul>
@@ -809,7 +937,7 @@ rfm[<span class="k">"R"</span>] = pd.qcut(
     <li>규칙 위반과 통계적 이상치를 나눠 <b>지우기 전에 정체</b>를 봤다</li>
     <li>평균·중앙값·표준편차·사분위수를 <b>함께</b> 보고 꼬리가 긴 분포에 맞는 도구(IQR, Spearman, 로그)를 골랐다</li>
     <li>멀티 모달 피처를 <b>배열 연산</b>으로 만들고, 속도와 병목을 직접 쟀다</li>
-    <li>RFM으로 VIP 69% 집중과 At Risk 828명을 찾고, <b>A/B 실험으로 검증</b>할 계획까지 세웠다</li>
+    <li>RFM으로 VIP 69% 집중과 At Risk 826명을 찾고, <b>A/B 실험으로 검증</b>할 계획까지 세웠다</li>
   </ul>
   <p class="muted" style="margin-top:30px">github.com/ashofrondol/codyssey_A1-1 · README · STUDY.md · notebooks/analysis_report.ipynb</p>
   <div class="speaker"><ul>

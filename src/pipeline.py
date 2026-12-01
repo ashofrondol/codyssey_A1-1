@@ -429,7 +429,7 @@ class DataAnalyzer:
             segment_rules: [(이름, 함수(r, f, m) → bool Series), ...]. None이면 기본 규칙.
             cancel_prefix: 취소 주문 번호의 접두어(예: "C"). 주면 취소 행은 Recency·Frequency 계산에서
                 빼고, Monetary에는 음수 금액으로 더해 순 구매 금액을 만든다. invoice_col이 필요하다.
-            drop_nonpositive: 순 구매 금액이 0 이하인 고객(취소가 구매보다 많은 고객)을 뺄지 여부.
+            drop_nonpositive: 순 구매 금액이 0 이하인 고객(취소가 구매보다 많거나 같은 고객)을 뺄지 여부.
 
         Returns:
             고객별 RFM DataFrame (Recency, Frequency, Monetary, R, F, M, RFM_score, segment).
@@ -450,7 +450,9 @@ class DataAnalyzer:
             "Recency": (reference_date - buy.groupby(customer_col)[date_col].max()).dt.days,
             "Frequency": freq,
         })
-        rfm["Monetary"] = d.groupby(customer_col)[amount_col].sum().reindex(rfm.index)
+        # 금액은 펜스(소수 둘째 자리)까지만 뜻이 있다. 구매와 취소를 더하면 실수 계산 오차로
+        # 0이어야 할 금액이 1e-14 같은 아주 작은 양수가 되므로, 반올림한 뒤 0 이하를 거른다.
+        rfm["Monetary"] = d.groupby(customer_col)[amount_col].sum().reindex(rfm.index).round(2)
         n_drop = 0
         if drop_nonpositive:
             keep = rfm["Monetary"] > 0
