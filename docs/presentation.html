@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1-1 평가 발표</title>
+<style>
+:root {
+  --bg: #f4f3ef;
+  --paper: #ffffff;
+  --ink: #1f1e1b;
+  --muted: #6b6a64;
+  --line: #e3e1da;
+  --blue: #2f6fbd;
+  --blue-soft: #e8f0fa;
+  --orange: #b0650f;
+  --orange-soft: #fbf0e3;
+  --green: #187a5a;
+  --green-soft: #e4f3ec;
+  --red: #c0392b;
+  --red-soft: #fbe9e7;
+  --code-bg: #f6f5f1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+#deck { position: relative; width: 1280px; height: 720px; transform-origin: center center; }
+.slide {
+  position: absolute; inset: 0;
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.08);
+  padding: 54px 68px 60px;
+  display: none; flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+.kicker { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: var(--blue); margin-bottom: 10px; }
+.kicker .tag { display: inline-block; background: var(--blue-soft); padding: 3px 10px; border-radius: 999px; margin-right: 8px; }
+h1 { font-size: 46px; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+h2 { font-size: 34px; line-height: 1.25; margin: 0 0 22px; letter-spacing: -0.015em; }
+h3 { font-size: 21px; margin: 0 0 10px; }
+p, li { font-size: 20px; line-height: 1.55; }
+p { margin: 0 0 12px; }
+ul { margin: 0; padding-left: 24px; }
+li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+.small, .small li, .small p { font-size: 17px; }
+.xs, .xs li, .xs p, .xs td, .xs th { font-size: 15px !important; }
+b, strong { font-weight: 700; }
+.hl { background: linear-gradient(transparent 60%, #ffe39a 60%); }
+.cols { display: grid; gap: 30px; flex: 1; min-height: 0; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.c21 { grid-template-columns: 1.25fr 1fr; }
+.c12 { grid-template-columns: 1fr 1.3fr; }
+.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.box { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: #fff; }
+.box.blue { background: var(--blue-soft); border-color: #cfe0f4; }
+.box.orange { background: var(--orange-soft); border-color: #f1dcc2; }
+.box.green { background: var(--green-soft); border-color: #c8e7d8; }
+.box.red { background: var(--red-soft); border-color: #f3cfca; }
+.box h3 { margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { font-size: 17px; padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.4; }
+th { font-weight: 700; color: var(--muted); font-size: 15px; border-bottom: 2px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.em td { background: #fff7e0; font-weight: 700; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 15.5px; line-height: 1.5; background: #1f2430; color: #e6e6e6; padding: 16px 18px; border-radius: 10px; margin: 0; overflow: hidden; white-space: pre; }
+pre .c { color: #8a93a6; }
+pre .k { color: #ffcb6b; }
+figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; border-radius: 8px; background: #fff; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.imgwrap { flex: 1; min-height: 0; display: flex; }
+.big { font-size: 64px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.stat { display: flex; flex-direction: column; gap: 6px; }
+.stat .label { font-size: 16px; color: var(--muted); }
+.pill { display: inline-block; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+.pill.o { background: var(--orange-soft); color: var(--orange); }
+.pill.g { background: var(--green-soft); color: var(--green); }
+.pill.r { background: var(--red-soft); color: var(--red); }
+.flow { display: flex; align-items: stretch; gap: 10px; }
+.flow .step { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.flow .step .n { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 22px; }
+.q { border-left: 4px solid var(--blue); padding: 6px 0 6px 16px; margin-bottom: 18px; font-size: 18px; color: var(--muted); line-height: 1.5; }
+.footer { position: absolute; left: 68px; right: 68px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.title-slide { justify-content: center; background: linear-gradient(135deg, #ffffff 0%, #eef3fa 100%); }
+.title-slide h1 { font-size: 58px; }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+.grid6 figure { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
+.grid6 figcaption { margin-top: 4px; font-weight: 700; color: var(--ink); }
+
+/* 발표자 노트 */
+#notes {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(1100px, 94vw); max-height: 36vh; overflow: auto;
+  background: rgba(31,30,27,.96); color: #f4f3ef; border-radius: 12px;
+  padding: 16px 22px; font-size: 17px; line-height: 1.6; display: none; z-index: 20;
+}
+#notes.show { display: block; }
+#notes h4 { margin: 0 0 6px; font-size: 14px; color: #ffcb6b; letter-spacing: .05em; }
+#notes ul { padding-left: 20px; }
+#notes li { font-size: 17px; margin-bottom: 4px; }
+.speaker { display: none; }
+
+/* 하단 컨트롤 */
+#hud { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; z-index: 10; font-size: 14px; color: var(--muted); }
+#hud button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 14px; cursor: pointer; font-family: inherit; }
+#hud button:hover { background: var(--blue-soft); }
+#progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--blue); transition: width .2s; z-index: 10; }
+#help { position: fixed; left: 18px; bottom: 16px; font-size: 13px; color: var(--muted); z-index: 10; }
+
+/* 전체 보기 */
+body.overview { overflow: auto; }
+body.overview #stage { position: static; display: block; padding: 24px; }
+body.overview #deck { width: auto; height: auto; transform: none !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+body.overview .slide { display: flex; position: relative; width: 1280px; height: 720px; transform: scale(.25); transform-origin: top left; margin-bottom: -540px; margin-right: -960px; cursor: pointer; }
+body.overview #notes, body.overview #help { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; background: #fff; }
+  #stage { position: static; display: block; }
+  #deck { transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; page-break-after: always; box-shadow: none; border-radius: 0; height: 720px; }
+  #hud, #progress, #help, #notes { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+
+<!-- 1. 표지 -->
+<section class="slide title-slide" data-title="표지">
+  <div class="kicker"><span class="tag">A1-1</span>AI/SW 심화 · 데이터 분석</div>
+  <h1>쇼핑몰에서 누가 자주 오고<br>많이 사는지 분석해서 단골 찾기</h1>
+  <p class="muted" style="font-size:22px">멀티 모달 EDA · IQR 이상치 · 그룹별 결측치 대치 · RFM 고객 세분화</p>
+  <div style="display:flex; gap:40px; margin-top:40px">
+    <div class="stat"><span class="big">106만</span><span class="label">거래 행 (1,067,371 × 8열)</span></div>
+    <div class="stat"><span class="big">2,000</span><span class="label">상품 이미지 (80 × 60)</span></div>
+    <div class="stat"><span class="big">6</span><span class="label">RFM 세그먼트 (고객 5,838명)</span></div>
+  </div>
+  <p class="muted small" style="margin-top:44px">github.com/ashofrondol/codyssey_A1-1 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
+  <div class="speaker"><ul>
+    <li>쇼핑몰 거래 데이터로 "누가 단골인가"를 찾는 과제입니다.</li>
+    <li>숫자·범주·날짜·텍스트·이미지가 섞인 멀티 모달 데이터를 하나의 Class로 처리했고, RFM으로 고객을 6개 그룹으로 나눴습니다.</li>
+    <li>평가 항목 순서(결과물 → 설계 → 원리 → 확장)대로 설명하겠습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 2. 한 장 요약 -->
+<section class="slide" data-title="한 장 요약">
+  <div class="kicker">전체 흐름</div>
+  <h2>한 장으로 보는 분석 흐름</h2>
+  <div class="imgwrap" style="max-height:300px"><figure style="width:100%"><img src="figures/fig07_pipeline_flow.png" alt="분석 흐름 7단계"></figure></div>
+  <div class="cols c3" style="margin-top:18px; flex:0">
+    <div class="box blue"><h3>무엇을</h3><p class="small">UCI Online Retail II(거래) + Fashion Product Images(상품·이미지). 서로 연결 키가 없어 <b>두 흐름</b>으로 분석</p></div>
+    <div class="box orange"><h3>어떻게</h3><p class="small"><code>DataAnalyzer</code> 한 클래스로 로드·전처리·피처·통계·RFM. 피처 계산은 반복문 없는 <b>NumPy 배열 연산</b></p></div>
+    <div class="box green"><h3>그래서</h3><p class="small">VIP 21.8%가 매출 <b>69.1%</b>. 예전 단골 At Risk 828명이 1년 가까이 미방문 → 먼저 되찾을 대상</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>수집 → 탐색 → 정제 → 피처 → 통계·시각화 → 세분화 → 의사결정 7단계입니다.</li>
+    <li>두 데이터는 다른 회사 데이터라 상품이 연결되지 않습니다. 거래 데이터로 고객·매출·RFM, 상품 데이터로 이미지·텍스트 피처를 다뤘습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 3. 데이터 -->
+<section class="slide" data-title="데이터">
+  <div class="kicker"><span class="tag">항목 1</span>데이터셋 요건</div>
+  <h2>1,000행·8열·3종 이상 → 106만 행·8열·5종</h2>
+  <table>
+    <tr><th>데이터</th><th>규모</th><th>주요 컬럼</th><th>출처·라이선스</th></tr>
+    <tr><td><b>거래</b><br><code>online_retail_II.csv</code></td><td>1,067,371행 × 8열<br>2009-12-01 ~ 2011-12-09</td><td>Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country</td><td>UCI Online Retail II<br>CC BY 4.0</td></tr>
+    <tr><td><b>상품</b><br><code>products.csv</code> + 이미지</td><td>2,000개 × 11열<br>이미지 2,000장</td><td>gender, masterCategory, articleType, baseColour, year, productDisplayName, image_path</td><td>Fashion Product Images (Small)<br>MIT (HF 미러에서 시드 42 표본)</td></tr>
+  </table>
+  <div class="cols c2" style="margin-top:22px; flex:0">
+    <div class="box"><h3>데이터 유형 5종</h3><p class="small"><span class="pill">수치</span> Quantity, Price, year &nbsp; <span class="pill o">범주</span> Country, masterCategory<br><span class="pill g">날짜</span> InvoiceDate &nbsp; <span class="pill r">텍스트</span> 상품명 2종 &nbsp; <span class="pill">이미지</span> (2000, 80, 60) 배열</p></div>
+    <div class="box"><h3>RFM 필수 컬럼 매핑</h3><p class="small"><code>customer_id</code> = Customer ID<br><code>order_date</code> = InvoiceDate<br><code>amount</code> = Quantity × Price · 기준일 2011-12-10 (최종 거래일 다음 날)</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>노트북 1-1, 1-2절에서 info(), describe(), head()로 shape와 dtypes를 출력합니다.</li>
+    <li>Kaggle 원본은 로그인이 필요해서 Hugging Face 미러에서 상품 2,000개를 시드 42로 뽑았습니다. 다운로드는 scripts/download_data.py 한 줄로 재현됩니다.</li>
+    <li>엑셀을 openpyxl 없이 표준 라이브러리 zipfile로 읽었습니다(허용 라이브러리 제약).</li>
+  </ul></div>
+</section>
+
+<!-- 4. 전처리 기준 -->
+<section class="slide" data-title="전처리 기준">
+  <div class="kicker">개념 설명 1-1 · 노트북 2절</div>
+  <h2>이상치 전에 "규칙 위반"부터 걸러 냈다</h2>
+  <div class="flow">
+    <div class="step"><div class="muted small">원본</div><div class="n">1,067,371</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="muted small">완전 중복 −34,335</div><div class="n">1,033,036</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="muted small">비상품 코드 26종 −5,801</div><div class="n">1,027,235</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:var(--green-soft)"><div class="muted small">취소·단가 0 이하 제외</div><div class="n">1,003,357</div><div class="muted xs">판매 분석용</div></div>
+  </div>
+  <div class="cols c2" style="margin-top:22px">
+    <div class="box orange">
+      <h3>규칙 위반 = 그 기록이 될 수 없는 행</h3>
+      <ul class="small">
+        <li><b>완전 중복</b>: 22,844행(67%)이 2010-12-01~09에 몰림 → 원본 엑셀 두 시트가 이 기간을 겹쳐 담음</li>
+        <li><b>비상품 코드</b>: POST, DOT(배송비), M(수동), AMAZONFEE, BANK CHARGES … 숫자로 시작 안 하는 코드 62종을 하나씩 확인해 26종 제외</li>
+        <li><b>취소</b>: Invoice가 C로 시작 17,915행 → 판매에선 빼고, RFM에선 순 구매 금액으로 상쇄</li>
+      </ul>
+    </div>
+    <div class="box blue">
+      <h3>통계적 이상치 = 드물지만 진짜일 수 있는 값</h3>
+      <ul class="small">
+        <li>대량 도매 주문은 <b>지우지 않는다</b> (VIP 매출이 사라짐)</li>
+        <li>판단 순서: 규칙 위반 제거 → IQR로 후보 찾기 → 정체 확인 → 처리</li>
+        <li>중복 제거만으로 2010년 12월 매출이 126만 → 82만 파운드로 바로잡힘</li>
+      </ul>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>"이상한 값"을 두 종류로 나눴습니다. 데이터의 뜻으로 볼 때 있을 수 없는 행(규칙 위반)은 지우고, 드물기만 한 값(통계적 이상치)은 정체를 본 뒤 처리합니다.</li>
+    <li>중복을 그대로 두면 2010년 12월 매출이 50% 넘게 부풀려집니다.</li>
+  </ul></div>
+</section>
+
+<!-- 5. 항목 1 체크리스트 -->
+<section class="slide" data-title="항목 1 체크리스트">
+  <div class="kicker"><span class="tag">항목 1</span>결과물 확인</div>
+  <h2>평가 항목 1: 어디에 있나</h2>
+  <table class="xs">
+    <tr><th>평가 질문</th><th>증거</th><th>위치</th></tr>
+    <tr><td>DataAnalyzer + 필수 메서드 4개</td><td><code>load_data</code> 69 · <code>handle_missing_values</code> 134 · <code>detect_outliers</code> 203 · <code>calculate_rfm</code> 413줄 (별칭 <code>handle_missing</code>)</td><td>src/pipeline.py</td></tr>
+    <tr><td>노트북 무에러 실행</td><td>코드 셀 56개, 실행 순서 1~56 연속, <b>에러 0개</b>, 그림 11장</td><td>outputs/run_log.txt</td></tr>
+    <tr><td>1,000행·8열·3종 이상</td><td>거래 1,067,371 × 8, 상품 2,000 × 11, 유형 5종</td><td>노트북 1절</td></tr>
+    <tr><td>이미지 Mean/Std + 텍스트 파생 변수</td><td><code>img_mean</code> <code>img_std</code> · <code>name_word_count</code> <code>name_char_length</code> 새 컬럼</td><td>노트북 4-1, 4-2</td></tr>
+    <tr><td>이상치 처리 전후 시각화</td><td>박스플롯 + 히스토그램 전후 비교</td><td>outputs/outlier_before_after.png</td></tr>
+    <tr><td>6종 차트 + 제목·축 레이블</td><td>히스토그램 · 박스플롯 · 막대 · 히트맵 · 산점도 · 라인차트</td><td>outputs/ (다음 장)</td></tr>
+    <tr><td>기술통계 + 상관 2쌍 이상 + 해석</td><td><code>summary_stats</code> 3변수 · 상관 5쌍(Pearson·Spearman) · 모든 절에 수치 근거 + 시사점</td><td>노트북 6-1, 8</td></tr>
+    <tr><td>RFM 4그룹 이상 + 인사이트 3개</td><td>6개 세그먼트 · README 인사이트 3개 (근거 · 실행 · 검증)</td><td>노트북 7, README</td></tr>
+  </table>
+  <div class="speaker"><ul>
+    <li>명세의 메서드 이름은 handle_missing_values()입니다. 짧은 이름으로도 부를 수 있게 별칭을 두었습니다.</li>
+    <li>노트북은 nbconvert로 처음부터 끝까지 실행한 결과를 출력째로 커밋했습니다. 약 40초 걸립니다.</li>
+  </ul></div>
+</section>
+
+<!-- 6. 6종 시각화 -->
+<section class="slide" data-title="6종 시각화">
+  <div class="kicker"><span class="tag">항목 1</span>시각화 6종</div>
+  <h2>질문에 맞는 그래프를 골랐다</h2>
+  <div class="grid6">
+    <figure><div class="imgwrap"><img src="../outputs/histograms.png" alt="히스토그램"></div><figcaption>히스토그램 · 값이 어떻게 퍼졌나</figcaption></figure>
+    <figure><div class="imgwrap"><img src="../outputs/outlier_before_after.png" alt="박스플롯"></div><figcaption>박스플롯 · 이상치 처리 전후</figcaption></figure>
+    <figure><div class="imgwrap"><img src="../outputs/rfm_segments_bar.png" alt="막대그래프"></div><figcaption>막대그래프 · 세그먼트별 고객 수·매출</figcaption></figure>
+    <figure><div class="imgwrap"><img src="../outputs/correlation_heatmaps.png" alt="히트맵"></div><figcaption>히트맵 · 상관행렬</figcaption></figure>
+    <figure><div class="imgwrap"><img src="../outputs/rfm_heatmap_scatter.png" alt="산점도"></div><figcaption>산점도 · 빈도 × 금액 (+ R×F 히트맵)</figcaption></figure>
+    <figure><div class="imgwrap"><img src="../outputs/monthly_revenue.png" alt="라인차트"></div><figcaption>라인차트 · 월별 매출 추이</figcaption></figure>
+  </div>
+  <div class="speaker"><ul>
+    <li>모든 차트에 제목과 축 레이블이 있고, 한글 글꼴을 설정했습니다.</li>
+    <li>꼬리가 긴 금액은 로그 축, 범주가 섞인 산점도는 색, 겹치는 점은 투명도로 처리했습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 7. 클래스 설계 -->
+<section class="slide" data-title="클래스 설계">
+  <div class="kicker"><span class="tag">항목 2</span>메서드 분리</div>
+  <h2>메서드 하나 = 분석 단계 하나</h2>
+  <div class="cols c21">
+    <table class="xs">
+      <tr><th>단계</th><th>메서드</th><th>책임</th></tr>
+      <tr><td>로드·탐색</td><td><code>load_data</code> <code>missing_report</code></td><td>읽기, 결측 현황</td></tr>
+      <tr><td>전처리 기준</td><td><code>remove_duplicates</code> <code>exclude_codes</code></td><td>규칙 위반 제거</td></tr>
+      <tr><td>결측치</td><td><code>handle_missing_values</code></td><td>전략별 대치</td></tr>
+      <tr><td>이상치</td><td><code>iqr_bounds</code> → <code>detect_outliers</code> <code>treat_outliers</code></td><td>경계 / 찾기 / 처리</td></tr>
+      <tr><td>피처</td><td><code>load_images</code> <code>add_image_features</code> <code>add_text_features</code></td><td>이미지·텍스트 → 숫자</td></tr>
+      <tr><td>통계</td><td><code>summary_stats</code> <code>correlations</code> <code>scale</code></td><td>요약, 상관, 스케일링</td></tr>
+      <tr><td>RFM</td><td><code>calculate_rfm</code> <code>segment_rfm</code> <code>cohort_retention</code></td><td>점수, 세그먼트, 코호트</td></tr>
+    </table>
+    <div style="display:flex; flex-direction:column; gap:14px">
+      <div class="box blue"><h3>① 재사용</h3><p class="small"><code>iqr_bounds</code>가 경계만 계산 → 찾기와 처리가 <b>같은 경계</b>를 쓴다. 세그먼트 규칙만 바꿔 다시 나눌 수 있게 <code>segment_rfm</code> 분리</p></div>
+      <div class="box orange"><h3>② 조합</h3><p class="small">같은 클래스를 거래·판매·RFM·상품 데이터에 각각 만들어 필요한 메서드만 부른다</p></div>
+      <div class="box green"><h3>③ 기록</h3><p class="small">데이터를 바꾸는 메서드는 <code>self.log</code>에 한 줄씩 남김 → 노트북 11절에서 처리 과정 추적</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>파일 안의 순서도 분석 순서와 같습니다.</li>
+    <li>self.df를 쓰지 않는 load_images, image_histogram_features, edge_strength는 @staticmethod입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 8. 벡터 연산 코드 -->
+<section class="slide" data-title="벡터 연산 코드">
+  <div class="kicker"><span class="tag">항목 2</span>for loop 대신 배열 연산</div>
+  <h2>(2000, 80, 60) 배열 하나로 2,000장을 한 번에</h2>
+  <div class="cols c12">
+    <div class="small">
+      <p>0번 축 = 몇 번째 이미지, 1·2번 축 = 세로·가로.<br><code>axis=(1, 2)</code>를 주면 <b>이미지마다 하나씩</b> 계산된다.</p>
+      <table class="xs">
+        <tr><th>위치</th><th>하는 일</th></tr>
+        <tr><td>290~291줄</td><td>이미지별 평균·표준편차</td></tr>
+        <tr><td>314줄</td><td>2,000장 × 8구간 히스토그램을 bincount 한 번에</td></tr>
+        <tr><td>327~328줄</td><td>옆·아래 픽셀 차이로 엣지 세기</td></tr>
+        <tr><td>load_images</td><td>RGB → 흑백을 행렬 곱 한 번에</td></tr>
+      </table>
+      <p style="margin-top:14px">반복문 결과와의 최대 차이 <b>0.0</b></p>
+      <p class="muted xs">정직하게: <code>load_images</code>의 파일 읽기는 반복문 (<code>plt.imread</code>가 한 번에 한 파일). 피처 계산은 모두 배열 연산.</p>
+    </div>
+    <pre><span class="c"># src/pipeline.py  add_image_features</span>
+self.df[<span class="k">f"{prefix}_mean"</span>] = images.mean(axis=(1, 2))
+self.df[<span class="k">f"{prefix}_std"</span>]  = images.std(axis=(1, 2))
+
+<span class="c"># 흑백 변환: 사람 눈 감도 가중치</span>
+img = img[..., :3] @ GRAY_WEIGHTS   <span class="c"># [0.299, 0.587, 0.114]</span>
+
+<span class="c"># 보너스: 히스토그램 2,000장 × 8구간</span>
+idx = np.clip((flat * bins).astype(int), 0, bins - 1)
+counts = np.bincount(
+    (idx + np.arange(n)[:, None] * bins).ravel(),
+    minlength=n * bins)
+
+<span class="c"># 보너스: 엣지 세기</span>
+dx = np.diff(images, axis=2)[:, :-1, :]
+dy = np.diff(images, axis=1)[:, :, :-1]
+np.sqrt(dx**2 + dy**2).mean(axis=(1, 2))</pre>
+  </div>
+  <div class="speaker"><ul>
+    <li>히스토그램은 "이미지 번호 × 구간 수 + 구간 번호"로 칸 번호를 만들어 2,000장을 한 번에 셉니다.</li>
+    <li>반복문은 파일 읽기에만 있다는 점을 먼저 말해 두면 질문에 대비됩니다.</li>
+  </ul></div>
+</section>
+
+<!-- 9. 왜 빠른가 -->
+<section class="slide" data-title="왜 빠른가">
+  <div class="kicker"><span class="tag">항목 3</span>NumPy가 빠른 이유</div>
+  <h2>같은 답, 속도는 최대 25배 차이</h2>
+  <div class="cols c12">
+    <div>
+      <table>
+        <tr><th>방법 (2,000장 밝기 평균)</th><th class="num">시간</th><th class="num">배수</th></tr>
+        <tr><td>순수 파이썬 <code>sum</code></td><td class="num">77ms</td><td class="num">약 25배</td></tr>
+        <tr><td>반복문 + <code>img.mean()</code></td><td class="num">14ms</td><td class="num">약 4.4배</td></tr>
+        <tr class="em"><td>벡터 연산</td><td class="num">3.1ms</td><td class="num">1배</td></tr>
+        <tr><td>같은 값, 띄엄띄엄 놓인 메모리</td><td class="num">20ms</td><td class="num">약 6배</td></tr>
+      </table>
+      <p class="muted xs" style="margin-top:8px">노트북 4-3절 · 실행마다 조금씩 다름</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div class="box"><h3>① 해석 비용이 한 번뿐</h3><p class="small">파이썬은 한 바퀴마다 명령 해석·타입 확인·객체 생성. 벡터 연산은 1,920만 번 덧셈을 C 반복문이 처리</p></div>
+      <div class="box blue"><h3>② 연속 메모리</h3><p class="small">float32 숫자가 빈틈없이 한 줄 (38.4MB). CPU는 64바이트 단위로 가져와 <b>한 번에 16개</b>를 다 씀. 8칸 간격 배열은 2개만 쓰고 버려 약 6배 느림</p></div>
+      <div class="box orange"><h3>③ SIMD</h3><p class="small">명령 하나로 여러 숫자를 동시에 (256비트면 float32 8개). 연속 배열이라야 쓰기 쉽다</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>연속 메모리의 효과는 같은 값을 띄엄띄엄 놓은 배열로 직접 비교해 보였습니다.</li>
+    <li>SIMD 효과만 따로 떼어 잰 값은 아닙니다. 표의 차이는 세 이유가 합쳐진 결과입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 10. 파라미터 인자화 -->
+<section class="slide" data-title="파라미터 인자화">
+  <div class="kicker"><span class="tag">항목 2</span>하드코딩하지 않은 이유</div>
+  <h2>인자만 바꿔 비교 실험하고, 다른 데이터에 그대로 쓴다</h2>
+  <table class="small">
+    <tr><th>파라미터</th><th>인자 (기본값)</th><th>실제로 바꿔 쓴 곳</th></tr>
+    <tr><td>이상치 임계값</td><td><code>threshold=1.5</code></td><td>3으로 넓혀 비교: 8.19% → 5.20%</td></tr>
+    <tr><td>결측치 대치 전략</td><td><code>strategy="group_median"</code>, <code>group_col</code></td><td>Description은 <code>group_mode</code> + StockCode, 남은 칸 <code>constant</code></td></tr>
+    <tr><td>RFM 기준일</td><td><code>reference_date=None</code></td><td>None이면 최종 거래일 다음 날 (2011-12-10)</td></tr>
+    <tr><td>취소 처리</td><td><code>cancel_prefix=None</code></td><td><code>"C"</code> → 순 구매 금액</td></tr>
+    <tr><td>점수 구간·규칙</td><td><code>n_bins=5</code>, <code>segment_rules</code></td><td>규칙만 바꿔 세그먼트 재정의 가능</td></tr>
+    <tr><td>스케일링 기준</td><td><code>method</code>, <code>params</code></td><td>학습용 기준을 시험용에 재사용</td></tr>
+  </table>
+  <div class="cols c3" style="margin-top:18px; flex:0">
+    <div class="box blue"><p class="small"><b>비교 실험</b>: 1.5배 vs 3배, 전체 vs 그룹 대치를 코드 수정 없이</p></div>
+    <div class="box orange"><p class="small"><b>다른 데이터</b>: 컬럼 이름도 인자 → <code>calculate_rfm("user_id", "order_date", "price")</code></p></div>
+    <div class="box green"><p class="small"><b>재현</b>: 기준일을 "오늘"로 고정하면 실행할 때마다 Recency가 바뀐다</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>기본값은 일반적인 값으로 두고, 데이터 특성(취소 접두어 등)만 인자로 바꿉니다.</li>
+  </ul></div>
+</section>
+
+<!-- 11. 의사결정 문서화 -->
+<section class="slide" data-title="의사결정 문서화">
+  <div class="kicker"><span class="tag">항목 2</span>마크다운 해석</div>
+  <h2>코드만으로는 알 수 없는 결정을 근거와 함께 남겼다</h2>
+  <table class="small">
+    <tr><th>결정</th><th>근거</th><th>절</th></tr>
+    <tr><td>Description은 그룹 최빈값으로 대치</td><td>결측 행의 단가가 모두 0, 같은 StockCode는 같은 상품</td><td>3</td></tr>
+    <tr><td>Customer ID는 채우지 않음</td><td>추정 근거가 없고 채우면 가짜 고객이 생김 → RFM에서만 제외 (매출의 13.6%)</td><td>3</td></tr>
+    <tr><td>이상치는 지우지 않고 clip</td><td>도매 고객의 정상 주문 → 지우면 VIP 매출이 사라짐</td><td>5-2</td></tr>
+    <tr><td>IQR을 기준으로</td><td>z-score 0.14% / IQR 1.5배 8.19% / 로그 IQR 1.94% 비교</td><td>5-1</td></tr>
+    <tr><td>RFM 금액은 순 구매 금액</td><td>80,995개 주문 후 전부 취소한 고객이 VIP로 잡히는 것을 막음</td><td>7</td></tr>
+    <tr><td>Spearman 직접 구현</td><td>pandas의 Spearman은 허용 밖 SciPy 필요 → 순위 후 Pearson</td><td>8</td></tr>
+  </table>
+  <p class="muted small" style="margin-top:16px">모든 절 끝에 <b>해석</b> 마크다운: 수치 근거 1개 이상 + 시사점 1문장 이상</p>
+  <div class="speaker"><ul>
+    <li>노트북 마크다운은 "무엇을 했나"보다 "왜 그렇게 했나"를 중심으로 썼습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 12. 기술통계 왜 -->
+<section class="slide" data-title="기술통계">
+  <div class="kicker"><span class="tag">항목 1·3</span>기술통계를 왜 네 가지 함께</div>
+  <h2>평균만 보면 "보통 거래가 20파운드"라고 틀리게 말한다</h2>
+  <div class="cols c21">
+    <div>
+      <table class="small">
+        <tr><th>통계</th><th>답하는 질문</th><th class="num">거래 금액</th></tr>
+        <tr><td>평균</td><td>합을 나누면? (총매출과 연결)</td><td class="num">19.58</td></tr>
+        <tr><td>중앙값</td><td>가운데 거래는?</td><td class="num">10.08</td></tr>
+        <tr><td>표준편차</td><td>평균에서 보통 얼마나 떨어지나?</td><td class="num">199.98</td></tr>
+        <tr><td>Q1 ~ Q3</td><td>가운데 50%는 어디?</td><td class="num">4.13 ~ 17.70</td></tr>
+      </table>
+      <div class="box orange" style="margin-top:14px"><p class="small" style="margin:0">→ "대부분 4~18파운드인데 소수의 큰 거래가 평균과 표준편차를 끌어올린다"<br>→ 로그 축, IQR, Spearman, 로그 → 표준화를 고른 근거</p></div>
+    </div>
+    <div class="box blue">
+      <h3>표준편차는 왜? 평균 100인 두 가게</h3>
+      <table class="xs">
+        <tr><th>가게</th><th>5일 매출</th><th class="num">표준편차</th></tr>
+        <tr><td>A</td><td>100, 100, 100, 100, 100</td><td class="num">0</td></tr>
+        <tr><td>B</td><td>20, 180, 40, 160, 100</td><td class="num">63.2</td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">평균은 "가운데가 어디", 표준편차는 "그 평균을 얼마나 믿을 수 있나"</p>
+      <p class="xs muted">분산은 단위가 파운드²라 말할 때는 표준편차. 쓴 곳: z-score, 표준화, Pearson 분모, 이미지 대비 <code>img_std</code>, σ/√n</p>
+      <p class="xs"><b>변동계수</b>(표준편차 ÷ 평균): 수량 11.5 vs 단가 1.4 → 금액의 흔들림은 <b>수량</b>(도매)에서</p>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>표준편차가 평균의 10배라는 것 자체가 "극단값이 퍼짐을 지배한다"는 진단입니다.</li>
+    <li>단위가 다른 값은 표준편차로 바로 비교할 수 없어서 변동계수로 비교했습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 13. IQR -->
+<section class="slide" data-title="IQR 이상치">
+  <div class="kicker"><span class="tag">항목 3</span>IQR이 필요한 이유와 한계</div>
+  <h2>기준이 극단값에 오염되지 않는다, 하지만 비대칭엔 약하다</h2>
+  <div class="cols c12">
+    <div>
+      <pre style="font-size:14.5px"><span class="c"># iqr_bounds (188줄)</span>
+q1 = df[col].quantile(0.25)
+q3 = df[col].quantile(0.75)
+iqr = q3 - q1
+lower = q1 - threshold * iqr
+upper = q3 + threshold * iqr
+<span class="c"># detect_outliers: 경계 밖 행 반환</span>
+<span class="c"># treat_outliers: clip 또는 remove</span></pre>
+      <ul class="xs" style="margin-top:12px">
+        <li><b>효과적</b>: 정규분포라면 1.5배 경계 밖은 약 0.7%뿐 = "정말 드문 값"</li>
+        <li><b>z-score의 문제</b>: 평균·표준편차가 극단값에 부풀려져 기준 자체가 오염</li>
+      </ul>
+    </div>
+    <div>
+      <table class="small">
+        <tr><th>기준 (거래 금액)</th><th>경계 (파운드)</th><th class="num">이상치</th></tr>
+        <tr><td>z-score &gt; 3</td><td>−580 ~ 620</td><td class="num">0.14%</td></tr>
+        <tr class="em"><td>IQR 1.5배</td><td>−16.23 ~ 38.06</td><td class="num">8.19%</td></tr>
+        <tr><td>IQR 3배</td><td>−36.58 ~ 58.41</td><td class="num">5.20%</td></tr>
+        <tr><td>로그 금액에 IQR 1.5배</td><td>0.47 ~ 157.04</td><td class="num">1.94%</td></tr>
+      </table>
+      <div class="box red" style="margin-top:14px">
+        <h3>한계: 꼬리가 긴 분포</h3>
+        <ul class="xs">
+          <li>8.19%가 잡혔는데 대부분 도매의 <b>정상</b> 대량 주문</li>
+          <li>하한이 음수 → 아래쪽 이상치는 잡을 수 없음 (대칭 가정)</li>
+          <li>대응: 정체 확인 → 지우지 않고 clip, 로그 IQR과 비교</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>왜 1.5배인가: Tukey가 정한 값이고, 정규분포라면 평균에서 표준편차의 약 2.7배 지점입니다.</li>
+    <li>IQR은 "드문 값"을 찾아 줄 뿐, 틀린 값인지는 알려 주지 않습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 14. 이상치 정체와 처리 -->
+<section class="slide" data-title="이상치 처리 전후">
+  <div class="kicker"><span class="tag">항목 1</span>처리 전후 비교</div>
+  <h2>지우기 전에 정체부터 봤다</h2>
+  <div class="cols c12">
+    <div>
+      <table class="xs">
+        <tr><th>이상치</th><th>정체</th><th>판단</th></tr>
+        <tr><td>80,995개 주문 (168,469.60)</td><td>바로 취소된 주문</td><td>취소와 상쇄</td></tr>
+        <tr><td>74,215개 주문 (77,183.60)</td><td>역시 취소</td><td>같음</td></tr>
+        <tr><td>Manual 25,111.09</td><td>수동 조정</td><td>규칙 위반 → 전처리에서 제외</td></tr>
+        <tr><td>수량 24개 이상 다수</td><td>도매 정상 주문</td><td><b>지우면 안 됨</b></td></tr>
+      </table>
+      <div class="box" style="margin-top:14px">
+        <p class="small"><b>clip</b>: 행 유지, 값만 경계로 → 그림용 사본에만</p>
+        <p class="small" style="margin:0"><b>remove</b>: 행 삭제 → 고객 수·매출 합이 바뀜</p>
+      </div>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../outputs/outlier_before_after.png" alt="이상치 처리 전후"><figcaption>처리 후 모든 값이 경계 38.06 안 · 경계에 값이 모여 막대 하나가 솟음</figcaption></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>RFM 금액은 원래 값을 쓰되 취소를 빼서 순 구매 금액으로 계산합니다.</li>
+  </ul></div>
+</section>
+
+<!-- 15. 그룹 대치 -->
+<section class="slide" data-title="그룹별 대치">
+  <div class="kicker"><span class="tag">항목 3</span>그룹별 대치의 이유와 위험</div>
+  <h2>더 정확하지만, 분산을 줄이고 그룹 차이를 키운다</h2>
+  <div class="cols c12">
+    <div class="small">
+      <p><b>이유</b>: 같은 그룹(같은 상품 코드)은 값이 비슷 → 전체 대표값보다 진짜 값에 가깝다</p>
+      <p>Description 4,239칸 중 <b>3,882칸</b>을 같은 StockCode의 최빈 상품명으로</p>
+      <pre style="font-size:14px">grouped = df.groupby(group_col)[column]
+fill = grouped.transform(stat)  <span class="c"># 165줄</span>
+df[column] = df[column].fillna(fill)</pre>
+      <p class="xs muted" style="margin-top:10px">실험(3-2절): 결측 없는 Price를 10%(100,018칸) 일부러 지우고 비교</p>
+    </div>
+    <div>
+      <table class="small">
+        <tr><th></th><th class="num">전체 표준편차</th><th class="num">상품 안 흩어짐</th><th class="num">상품끼리 차이</th><th class="num">평균 오차</th></tr>
+        <tr><td>원래 값</td><td class="num">4.75</td><td class="num">0.69</td><td class="num">7.99</td><td class="num">-</td></tr>
+        <tr><td>전체 중앙값</td><td class="num">4.55</td><td class="num">0.79</td><td class="num">7.13</td><td class="num">2.15</td></tr>
+        <tr class="em"><td>그룹 중앙값</td><td class="num">4.72</td><td class="num">0.66</td><td class="num">8.01</td><td class="num">0.58</td></tr>
+      </table>
+      <ul class="xs" style="margin-top:12px">
+        <li><b>분산 축소</b> 0.69 → 0.66: 할인·대량 단가 같은 실제 변동이 지워짐</li>
+        <li><b>그룹 차이 과장</b> 7.99 → 8.01: 결측 비율이 클수록 커짐</li>
+        <li><b>작은 그룹</b>: 남은 값 1~4개면 오차 1.02, 100개 이상이면 0.55</li>
+        <li>대응: 대치 표시 열, 작은 그룹은 전체 값, 분산·상관은 전후 함께</li>
+      </ul>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>실제로 대치한 Description은 글자라 분산이 없고, 그 행은 단가 0이라 판매 분석에서 빠집니다. 그래서 위험이 이번 결과에는 영향이 없습니다.</li>
+    <li>Customer ID 22.7%는 추정 근거가 없어 채우지 않았습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 16. 상관 -->
+<section class="slide" data-title="상관 분석">
+  <div class="kicker"><span class="tag">항목 1·3</span>상관계수</div>
+  <h2>Pearson은 직선, Spearman은 한 방향(순위)</h2>
+  <div class="cols c2" style="grid-template-rows: auto 1fr">
+    <table class="xs">
+      <tr><th>쌍 (확인하려던 질문)</th><th class="num">Pearson</th><th class="num">Spearman</th></tr>
+      <tr><td>Frequency–Monetary (F와 M이 겹치나?)</td><td class="num">0.62</td><td class="num"><b>0.86</b></td></tr>
+      <tr><td>Recency–Frequency (최근 고객 = 단골?)</td><td class="num">−0.26</td><td class="num"><b>−0.56</b></td></tr>
+      <tr><td>Quantity–Price (싸면 많이 사나?)</td><td class="num">−0.03</td><td class="num"><b>−0.43</b></td></tr>
+      <tr><td>img_mean–img_std (피처가 겹치나?)</td><td class="num">−0.82</td><td class="num">−0.84</td></tr>
+      <tr><td>단어 수–img_std (서로 다른 정보?)</td><td class="num">0.02</td><td class="num">0.03</td></tr>
+    </table>
+    <div class="box">
+      <h3>두 값이 다르면 그 자체가 신호</h3>
+      <ul class="xs">
+        <li><b>Spearman이 더 크면</b>: 곡선이거나 극단값이 직선 관계를 가림 (Quantity–Price)</li>
+        <li><b>Pearson이 더 크면</b>: 극단값 몇 개가 가짜 관계를 만듦</li>
+        <li><b>둘 다 0</b>: 관계 없음 또는 U자 → 산점도 필수</li>
+        <li>Pearson = 표준화한 두 변수 곱의 평균 → 단위가 사라져 −1 ~ 1</li>
+        <li>상관 ≠ 인과: 도매업체가 빈도와 금액을 함께 키웠을 수 있다</li>
+      </ul>
+    </div>
+    <div class="imgwrap" style="grid-column: 1 / -1"><figure style="width:100%"><img src="figures/fig03_correlation.png" alt="상관계수 비교"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>시사점: 빈도와 금액이 강하게 함께 움직이므로 재구매 알림 같은 빈도 활동이 매출로 이어질 가능성이 큽니다.</li>
+    <li>img_mean과 img_std는 같은 정보라 모델에는 하나만 넣거나 엣지·히스토그램을 더합니다.</li>
+  </ul></div>
+</section>
+
+<!-- 17. 스케일링 -->
+<section class="slide" data-title="스케일링">
+  <div class="kicker">추가 실험 · 노트북 8-1</div>
+  <h2>단위가 다른 R·F·M은 눈금부터 맞춘다</h2>
+  <div class="cols c12">
+    <div>
+      <table class="small">
+        <tr><th>방법</th><th class="num">R</th><th class="num">F</th><th class="num">M</th></tr>
+        <tr><td>원래 값</td><td class="num">0%</td><td class="num">0%</td><td class="num">100%</td></tr>
+        <tr><td>Min-Max</td><td class="num">98%</td><td class="num">1%</td><td class="num">1%</td></tr>
+        <tr><td>로버스트</td><td class="num">1%</td><td class="num">9%</td><td class="num">90%</td></tr>
+        <tr><td>표준화</td><td class="num">37%</td><td class="num">34%</td><td class="num">28%</td></tr>
+        <tr class="em"><td>로그 → 표준화</td><td class="num">33%</td><td class="num">33%</td><td class="num">34%</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:8px">고객 2만 쌍의 거리(제곱)에서 각 값이 차지하는 비중</p>
+      <ul class="xs">
+        <li>Min-Max: 최댓값 한 명이 기준 → 고객 91%가 0.01 미만</li>
+        <li>기준은 <b>학습용으로만</b> 계산, 시험용엔 그대로 적용 (누수 방지)</li>
+      </ul>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../outputs/scaling_methods.png" alt="스케일링 비교"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>원래 값으로 거리를 재면 금액이 거리를 100% 정합니다. 금액이 중요해서가 아니라 단위(파운드)가 작아 숫자가 클 뿐입니다.</li>
+    <li>이미 쓴 스케일링: 픽셀 ÷ 255, 로그 축, RFM 5분위 점수(순위).</li>
+  </ul></div>
+</section>
+
+<!-- 18. RFM 점수 -->
+<section class="slide" data-title="RFM 점수">
+  <div class="kicker"><span class="tag">항목 3</span>RFM 스코어링 기준</div>
+  <h2>값이 아니라 순위로 5등분한 이유</h2>
+  <div class="cols c12">
+    <div>
+      <pre style="font-size:14px"><span class="c"># calculate_rfm (461~463줄)</span>
+rfm[<span class="k">"R"</span>] = pd.qcut(
+    rfm[<span class="k">"Recency"</span>].rank(method=<span class="k">"first"</span>,
+                          ascending=False),
+    5, labels=[1, 2, 3, 4, 5])</pre>
+      <div class="imgwrap" style="margin-top:12px; max-height:220px"><figure style="width:100%"><img src="figures/fig05_rfm_scoring.png" alt="RFM 점수"></figure></div>
+    </div>
+    <ul class="small">
+      <li><b>순위로</b>: 금액이 0 ~ 578,409라 값 범위로 나누면 거의 다 1점. 순위면 극단값 한 명이 체계를 못 흔들고, 일·회·파운드를 같은 1~5점으로 비교</li>
+      <li><b>rank 먼저</b>: 주문 1회 고객이 많아 같은 값이 경계에 걸리면 구간이 깨짐</li>
+      <li><b>5분위</b>: 3등분은 "보통"이 너무 넓고, 10등분은 구간당 약 580명으로 너무 잘게 나뉨. 구간당 약 1,168명</li>
+      <li><b>Recency는 반대</b>: 작을수록 최근 → 높은 점수</li>
+      <li><b>F = 주문 수</b>: 한 주문의 30줄도 1번 (행 수면 도매 빈도가 부풀려짐)</li>
+      <li><b>M = 순 구매 금액</b>: 취소 반영, 2,408명 금액 감소, 14명 제외</li>
+    </ul>
+  </div>
+  <div class="speaker"><ul>
+    <li>세그먼트 규칙은 위에서부터 먼저 맞는 규칙을 적용합니다: VIP(R·F·M ≥ 4) → Loyal(R·F ≥ 3) → New → At Risk → Churned → 나머지 Potential.</li>
+  </ul></div>
+</section>
+
+<!-- 19. 세그먼트 결과 -->
+<section class="slide" data-title="세그먼트 결과">
+  <div class="kicker"><span class="tag">항목 1·3</span>세분화 결과</div>
+  <h2>고객 22%가 매출 69%를 낸다</h2>
+  <div class="cols c21">
+    <table class="small">
+      <tr><th>세그먼트</th><th class="num">고객 수</th><th class="num">Recency</th><th class="num">주문</th><th class="num">평균 금액</th><th class="num">매출 비중</th></tr>
+      <tr class="em"><td>VIP</td><td class="num">1,274 (21.8%)</td><td class="num">19일</td><td class="num">17.1회</td><td class="num">8,869</td><td class="num">69.1%</td></tr>
+      <tr><td>Loyal</td><td class="num">1,401 (24.0%)</td><td class="num">70일</td><td class="num">5.4회</td><td class="num">1,837</td><td class="num">15.7%</td></tr>
+      <tr><td>Potential</td><td class="num">382 (6.5%)</td><td class="num">105일</td><td class="num">1.4회</td><td class="num">526</td><td class="num">1.2%</td></tr>
+      <tr><td>New</td><td class="num">446 (7.6%)</td><td class="num">27일</td><td class="num">1.5회</td><td class="num">539</td><td class="num">1.5%</td></tr>
+      <tr><td>At Risk</td><td class="num">828 (14.2%)</td><td class="num">366일</td><td class="num">5.0회</td><td class="num">1,738</td><td class="num">8.8%</td></tr>
+      <tr><td>Churned</td><td class="num">1,507 (25.8%)</td><td class="num">456일</td><td class="num">1.3회</td><td class="num">404</td><td class="num">3.7%</td></tr>
+    </table>
+    <div class="imgwrap"><figure style="width:100%"><img src="../outputs/rfm_segments_bar.png" alt="세그먼트 막대"></figure></div>
+  </div>
+  <p class="small" style="margin-top:14px"><b>타당성 근거</b>: 평균값이 이름과 맞고(VIP 19일·17.1회, At Risk 5.0회인데 366일), 상위 1% 고객만으로 매출 31.1%인 파레토 모양, 빈도–금액 Spearman 0.86</p>
+  <div class="speaker"><ul>
+    <li>금액 단위는 파운드, 평균 금액은 2년 동안의 순 구매 금액입니다.</li>
+    <li>세그먼트마다 다른 액션이 나온다는 것도 세분화가 쓸모 있다는 근거입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 20. 인사이트 -->
+<section class="slide" data-title="인사이트">
+  <div class="kicker"><span class="tag">항목 1</span>비즈니스 인사이트 (근거 · 실행 · 검증)</div>
+  <h2>데이터에서 나온 세 가지 제안</h2>
+  <div class="cols c3">
+    <div class="box blue">
+      <h3>① VIP 22% = 매출 69%</h3>
+      <p class="xs"><b>근거</b> VIP 1,274명이 1,130만 파운드, 상위 1%가 31.1%</p>
+      <p class="xs"><b>실행</b> 대량 구매 할인 단가, 전담 담당자, 신상품 선공개 → 1명 이탈 시 평균 8,869파운드 손실 방지</p>
+      <p class="xs"><b>검증</b> 도매/개인 고객 유형 데이터 필요 (도매면 결제 조건·배송 혜택이 더 효과적일 수도)</p>
+    </div>
+    <div class="box orange">
+      <h3>② At Risk 828명</h3>
+      <p class="xs"><b>근거</b> 평균 5.0회 주문했지만 366일 미방문, 순 구매 금액 합 144만 파운드(8.8%)</p>
+      <p class="xs"><b>실행</b> 과거 구매 상품 재입고 안내 + 복귀 쿠폰 → 10%(약 83명)만 돌아와도 1명당 약 1,738파운드</p>
+      <p class="xs"><b>검증</b> 폐업·거래처 변경이면 효과 없음 → 이탈 사유 설문, 경쟁사 가격</p>
+    </div>
+    <div class="box green">
+      <h3>③ 9~11월 집중 · 12월 첫 고객</h3>
+      <p class="xs"><b>근거</b> 2011년 1~11월 매출의 40.5%가 9~11월, 11월은 2월의 2.86배. 2010-12 코호트 1~6개월 재구매율 7.9% (다른 달 19.6%)</p>
+      <p class="xs"><b>실행</b> 11~12월 첫 구매 고객에게 30일 안에 1월용 쿠폰 → 재구매율 약 20%로</p>
+      <p class="xs"><b>검증</b> 12월 코호트는 한 번만 관측 → 다음 해 데이터로 반복 확인</p>
+    </div>
+  </div>
+  <div class="imgwrap" style="max-height:190px; margin-top:14px"><figure style="width:100%"><img src="../outputs/monthly_revenue.png" alt="월별 매출"></figure></div>
+  <div class="speaker"><ul>
+    <li>세 인사이트 모두 (근거) 수치·그래프, (실행) 대상 + 방법 + 기대 효과, (검증) 추가 데이터나 반증 가능성을 넣었습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 21. 병목 -->
+<section class="slide" data-title="병목">
+  <div class="kicker"><span class="tag">항목 4</span>고객 100만 명 · 이미지 1024×1024</div>
+  <h2>가장 먼저 막히는 곳은 계산이 아니라 메모리</h2>
+  <div class="cols c12">
+    <table class="small" style="align-self:start">
+      <tr><th>단계</th><th class="num">지금 (측정)</th><th class="num">확장 시 (추정)</th></tr>
+      <tr class="em"><td>이미지 2,000장 배열</td><td class="num">38MB</td><td class="num">약 8.4GB</td></tr>
+      <tr><td>이미지 1장 (float32)</td><td class="num">19KB</td><td class="num">4.2MB (218배)</td></tr>
+      <tr><td>디코딩 1장</td><td class="num">0.23ms</td><td class="num">약 50ms</td></tr>
+      <tr><td>피처 계산 2,000장</td><td class="num">3ms</td><td class="num">수백 ms</td></tr>
+      <tr class="em"><td>거래 데이터 메모리</td><td class="num">298MB</td><td class="num">약 50GB</td></tr>
+      <tr><td>RFM groupby</td><td class="num">0.21초</td><td class="num">수십 초</td></tr>
+    </table>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div class="box blue"><p class="small" style="margin:0"><b>① 배치 처리</b>: 2,000장씩 읽고 피처만 남기고 배열은 버림 → 메모리 일정</p></div>
+      <div class="box blue"><p class="small" style="margin:0"><b>② 다운샘플링</b>: 밝기·대비에 고해상도 불필요. <code>step=4</code>면 1/16</p></div>
+      <div class="box blue"><p class="small" style="margin:0"><b>③ 병렬 디코딩</b>: 장당 50ms면 프로세스 병렬 효과 큼 (지금은 0.23ms라 효과 없음을 측정)</p></div>
+      <div class="box orange"><p class="small" style="margin:0"><b>④ 거래 데이터</b>: 문자열 → <code>category</code> 실측 298MB → 47MB, 월별로 읽어 고객별 숫자 3개만 누적, Parquet·DuckDB</p></div>
+      <div class="box green"><p class="small" style="margin:0"><b>⑤ 표본</b>: 100장만으로 밝기 평균 오차 0.001 (σ/√n)</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>"확장 시" 값은 지금 측정값에서 픽셀 수·행 수에 비례해 계산한 추정치입니다.</li>
+    <li>load_images가 모든 이미지를 배열 하나에 쌓기 때문에, 해상도가 커지면 피처를 계산하기 전에 메모리에서 막힙니다.</li>
+  </ul></div>
+</section>
+
+<!-- 22. 캠페인 -->
+<section class="slide" data-title="캠페인">
+  <div class="kicker"><span class="tag">항목 4</span>가장 먼저 액션할 세그먼트</div>
+  <h2>At Risk: 잃으면 크고, 아직 되찾을 수 있다</h2>
+  <div class="cols c3">
+    <div class="box orange">
+      <h3>왜 At Risk인가</h3>
+      <ul class="xs">
+        <li>예전엔 단골: 평균 5.0회 (Loyal 5.4회와 비슷)</li>
+        <li>지금은 안 옴: 평균 366일</li>
+        <li>걸린 돈: 144만 파운드, 1명 1,738파운드</li>
+        <li>VIP는 지금도 옴(19일) → 급하지 않음</li>
+        <li>Churned는 원래 거의 안 삼 → 얻을 게 적음</li>
+      </ul>
+    </div>
+    <div class="box red">
+      <h3>리스크</h3>
+      <ul class="xs">
+        <li>폐업·거래처 변경이면 쿠폰이 소용없음</li>
+        <li>쿠폰 있을 때만 사는 할인 습관</li>
+        <li>쿠폰 없이도 돌아왔을 고객까지 효과로 착각</li>
+      </ul>
+    </div>
+    <div class="box green">
+      <h3>검증</h3>
+      <ul class="xs">
+        <li><b>A/B 실험</b>: 무작위 절반에만 쿠폰 → 90일 재구매율 차이</li>
+        <li><b>KPI</b>: 90일 재구매율, 복귀 고객 순 구매 금액, 쿠폰 ROI</li>
+        <li><b>추가 데이터</b>: 고객 유형(도매/개인), 이탈 사유 설문, 쿠폰 발송·사용 기록, 경쟁사 가격</li>
+      </ul>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>A/B 실험으로 비교해야 쿠폰 자체의 효과를 알 수 있습니다. 쿠폰을 받은 고객만 보면 원래 돌아왔을 고객까지 효과로 셉니다.</li>
+  </ul></div>
+</section>
+
+<!-- 23. ML 확장 -->
+<section class="slide" data-title="머신러닝 확장">
+  <div class="kicker"><span class="tag">항목 4</span>예측 모델로 확장</div>
+  <h2>타깃은 이탈 여부, 피처는 기준일 이전 거래로만</h2>
+  <div class="cols c2">
+    <div>
+      <div class="box blue" style="margin-bottom:12px"><p class="small" style="margin:0"><b>churn</b> = 2011-09-10 이후 90일 동안 구매 없음 → 1<br>고객 5,256명 중 <b>56.4%</b> (노트북 9-1절에서 표 생성)</p></div>
+      <table class="xs">
+        <tr><th>피처</th><th>출처</th></tr>
+        <tr><td><code>recency_days</code> <code>frequency</code> <code>monetary</code></td><td>RFM</td></tr>
+        <tr><td><code>avg_order_value</code></td><td>금액 ÷ 주문 수</td></tr>
+        <tr><td><code>tenure_days</code></td><td>기준일 − 첫 구매일</td></tr>
+        <tr><td><code>n_products</code> <code>cancel_ratio</code> <code>is_uk</code></td><td>StockCode 수, 취소 비율, Country</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="xs">
+        <tr><th>5분위</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th></tr>
+        <tr><td>최근성 (1 = 가장 최근)</td><td class="num">24.7%</td><td class="num">40.3%</td><td class="num">60.2%</td><td class="num">70.8%</td><td class="num">86.3%</td></tr>
+        <tr><td>빈도 (1 = 가장 적음)</td><td class="num">79.2%</td><td class="num">74.5%</td><td class="num">61.4%</td><td class="num">47.3%</td><td class="num">19.9%</td></tr>
+      </table>
+      <p class="xs muted">모델 없이 피처 하나로 나눈 이탈률 → 신호가 있다</p>
+      <ul class="xs">
+        <li>순서: 분할 → 스케일링(로그 → 표준화, 학습용 기준) → 로지스틱 회귀 → 정밀도·재현율 (정확도만 X)</li>
+        <li><b>누수 방지</b>: 기준일 이후 거래를 피처에 쓰면 정답을 미리 보는 셈</li>
+        <li>이미지·텍스트 피처는 연결 키가 없어 이탈 모델엔 못 넣음 → <code>masterCategory</code> 예측 모델에 사용</li>
+      </ul>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>scikit-learn이 금지라 모델은 만들지 않고, 다음 과제에서 바로 쓸 수 있도록 타깃과 피처 표를 실제로 만들어 두었습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 24. 예상 질문 -->
+<section class="slide" data-title="예상 질문">
+  <div class="kicker">빠른 답변</div>
+  <h2>나올 만한 질문</h2>
+  <div class="cols c2">
+    <div class="small">
+      <p><b>Q. 왜 1.5배?</b><br>Tukey의 규칙. 정규분포면 경계 밖은 약 0.7% = 표준편차 약 2.7배 지점</p>
+      <p><b>Q. pandas std는 n으로 나누나?</b><br>기본은 n − 1 (표본 표준편차). 행이 많아 차이는 무시할 만함</p>
+      <p><b>Q. Pillow를 쓴 것 아닌가?</b><br>직접 import 안 함. <code>plt.imread()</code>로 배열만 받고, 흑백·크기·통계는 NumPy</p>
+      <p><b>Q. 코호트 가입 월은?</b><br>가입일이 없어 첫 구매 월로 대체. 2009-12는 기존 단골이 섞임(왼쪽 잘림)</p>
+    </div>
+    <div class="small">
+      <p><b>Q. 고객 번호 22.7% 결측은?</b><br>추정 근거 없음 → 채우지 않고 RFM에서만 제외. RFM은 매출의 약 86%만 대표</p>
+      <p><b>Q. 상관이 높으면 원인?</b><br>아님. 도매업체(교란 변수)가 빈도와 금액을 함께 키웠을 수 있음 → A/B 실험</p>
+      <p><b>Q. 이미지 텍스트 길이 피처는 왜?</b><br>한 단어 상품명 행의 14.5%가 단가 0 이하(전체 0.2%) → 데이터 품질 신호</p>
+      <p><b>Q. 재현은?</b><br><code>uv sync</code> → <code>download_data.py</code> → nbconvert 한 줄. 시드 42 고정</p>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>더 자세한 답은 answers/A1-1_평가문항_답변.md와 README의 개념 설명에 있습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 25. 끝 -->
+<section class="slide title-slide" data-title="정리">
+  <div class="kicker"><span class="tag">정리</span></div>
+  <h1>보는 것부터, 왜인지까지</h1>
+  <ul style="max-width:980px">
+    <li>규칙 위반과 통계적 이상치를 나눠 <b>지우기 전에 정체</b>를 봤다</li>
+    <li>평균·중앙값·표준편차·사분위수를 <b>함께</b> 보고 꼬리가 긴 분포에 맞는 도구(IQR, Spearman, 로그)를 골랐다</li>
+    <li>멀티 모달 피처를 <b>배열 연산</b>으로 만들고, 속도와 병목을 직접 쟀다</li>
+    <li>RFM으로 VIP 69% 집중과 At Risk 828명을 찾고, <b>A/B 실험으로 검증</b>할 계획까지 세웠다</li>
+  </ul>
+  <p class="muted" style="margin-top:30px">github.com/ashofrondol/codyssey_A1-1 · README · STUDY.md · notebooks/analysis_report.ipynb</p>
+  <div class="speaker"><ul>
+    <li>감사합니다. 질문 받겠습니다.</li>
+  </ul></div>
+</section>
+
+</div></div>
+
+<div id="notes"><h4>발표자 노트</h4><div id="notes-body"></div></div>
+<div id="help">← → 이동 · N 노트 · O 전체 보기 · F 전체 화면</div>
+<div id="hud">
+  <button id="prev" aria-label="이전">←</button>
+  <span id="counter">1 / 1</span>
+  <button id="next" aria-label="다음">→</button>
+  <button id="notes-btn">노트</button>
+</div>
+
+<script>
+(function () {
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const notes = document.getElementById('notes');
+  const notesBody = document.getElementById('notes-body');
+  let i = 0;
+
+  slides.forEach((s, k) => {
+    const f = document.createElement('div');
+    f.className = 'footer';
+    f.innerHTML = '<span>A1-1 · ' + (s.dataset.title || '') + '</span><span>' + (k + 1) + ' / ' + slides.length + '</span>';
+    s.appendChild(f);
+  });
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const s = Math.min(window.innerWidth / 1320, window.innerHeight / 760);
+    deck.style.transform = 'scale(' + s + ')';
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    const sp = slides[i].querySelector('.speaker');
+    notesBody.innerHTML = sp ? sp.innerHTML : '<p>노트 없음</p>';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview');
+    if (!on) { fit(); show(i); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (document.body.classList.contains('overview')) {
+      if (k === 'o' || k === 'O' || k === 'Escape') toggleOverview();
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+    else if (k === 'o' || k === 'O') toggleOverview();
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+
+  slides.forEach((s, k) => s.addEventListener('click', () => {
+    if (document.body.classList.contains('overview')) { i = k; toggleOverview(); }
+  }));
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('notes-btn').onclick = () => notes.classList.toggle('show');
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const n = parseInt((location.hash || '').slice(1), 10);
+    if (!isNaN(n) && n - 1 !== i) show(n - 1);
+  });
+
+  const start = parseInt((location.hash || '').slice(1), 10);
+  fit();
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>
