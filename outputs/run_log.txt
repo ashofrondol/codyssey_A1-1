@@ -1,12 +1,12 @@
 # analysis_report.ipynb 실행 기록
 명령: cd notebooks && uv run jupyter nbconvert --to notebook --execute --inplace analysis_report.ipynb
-시작: 2026-11-24 18:04:18 KST
-끝:   2026-11-24 18:05:08 KST
+시작: 2026-12-01 17:02:10 KST
+끝:   2026-12-01 17:02:49 KST
 환경: Python 3.13.18, NumPy 2.5.5, pandas 3.1.1, Matplotlib 3.11.2, Seaborn 0.13.2
 
 [nbconvert 출력]
 [NbConvertApp] Converting notebook analysis_report.ipynb to notebook
-[NbConvertApp] Writing 1320851 bytes to analysis_report.ipynb
+[NbConvertApp] Writing 1356549 bytes to analysis_report.ipynb
 
 [결과 확인]
 전체 셀: 103개 (코드 56개, 마크다운 47개)
@@ -23,7 +23,7 @@ outputs/image_feature_examples.png  96KB
 outputs/monthly_revenue.png  73KB
 outputs/outlier_before_after.png  36KB
 outputs/product_scatter_bar.png  110KB
-outputs/rfm_heatmap_scatter.png  78KB
+outputs/rfm_heatmap_scatter.png  104KB
 outputs/rfm_interactive.html  203KB
 outputs/rfm_segments_bar.png  42KB
-outputs/scaling_methods.png  52KB
+outputs/scaling_methods.png  51KB
