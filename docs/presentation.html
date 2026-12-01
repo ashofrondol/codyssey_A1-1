@@ -582,7 +582,8 @@ upper = q3 + threshold * iqr
 <span class="c"># treat_outliers: clip 또는 remove</span></pre>
       <ul class="xs" style="margin-top:12px">
         <li><b>효과적</b>: 정규분포라면 1.5배 경계 밖은 약 0.7%뿐 = "정말 드문 값"</li>
-        <li><b>z-score의 문제</b>: 평균·표준편차가 극단값에 부풀려져 기준 자체가 오염</li>
+        <li><b>z-score</b> = (값 − 평균) ÷ 표준편차 = 평균에서 표준편차 몇 칸. 정규분포면 |z| &gt; 3은 0.3%</li>
+        <li><b>z-score의 문제</b>: 평균·표준편차가 극단값에 부풀려져 기준 자체가 오염 (1, 2, 3, 4, 100에서 100의 z = 1.79)</li>
       </ul>
     </div>
     <div>
