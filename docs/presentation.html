@@ -437,7 +437,8 @@ body.overview #notes, body.overview #help { display: none; }
         <tr><td>327~328줄</td><td>옆·아래 픽셀 차이로 엣지 세기</td></tr>
         <tr><td>load_images</td><td>RGB → 흑백을 행렬 곱 한 번에</td></tr>
       </table>
-      <p style="margin-top:14px">반복문 결과와의 최대 차이 <b>0.0</b></p>
+      <p class="xs" style="margin-top:10px"><b>흑백 가중치 0.299 · 0.587 · 0.114 (BT.601)</b>: 사람 눈은 초록을 가장 밝게, 파랑을 가장 어둡게 느낀다. 단순 평균이면 순수 빨강·초록·파랑이 모두 0.333으로 같아진다. 보라 티셔츠는 가중치 0.732 vs 단순 평균 0.775</p>
+      <p style="margin-top:6px">반복문 결과와의 최대 차이 <b>0.0</b></p>
       <p class="muted xs">정직하게: <code>load_images</code>의 파일 읽기는 반복문 (<code>plt.imread</code>가 한 번에 한 파일). 피처 계산은 모두 배열 연산.</p>
     </div>
     <pre><span class="c"># src/pipeline.py  add_image_features</span>
@@ -460,6 +461,7 @@ np.sqrt(dx**2 + dy**2).mean(axis=(1, 2))</pre>
   </div>
   <div class="speaker"><ul>
     <li>히스토그램은 "이미지 번호 × 구간 수 + 구간 번호"로 칸 번호를 만들어 2,000장을 한 번에 셉니다.</li>
+    <li>흑백 가중치는 1953년 NTSC 컬러 TV가 정하고 ITU-R BT.601 표준에 들어간 비율입니다. 합이 1이라 흰색은 1 그대로입니다. Pillow convert("L")와 OpenCV도 같은 숫자를 씁니다.</li>
     <li>반복문은 파일 읽기에만 있다는 점을 먼저 말해 두면 질문에 대비됩니다.</li>
   </ul></div>
 </section>
