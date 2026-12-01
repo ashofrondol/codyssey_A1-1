@@ -907,6 +907,91 @@ rfm[<span class="k">"R"</span>] = pd.qcut(
   </ul></div>
 </section>
 
+<!-- B1. 보너스 1 -->
+<section class="slide" data-title="보너스 1 이미지 고급 피처">
+  <div class="kicker"><span class="tag">보너스 1</span>이미지 고급 피처 · 노트북 10절</div>
+  <h2>평균·표준편차가 놓치는 정보를 히스토그램과 엣지로 더했다</h2>
+  <div class="cols" style="grid-template-columns: 1fr 1.35fr">
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div class="box blue">
+        <h3>밝기 히스토그램 (8구간)</h3>
+        <p class="xs" style="margin:0">픽셀을 밝기 구간 8개로 나눠 비율을 센다. 구간 번호를 배열 연산으로 구하고 <code>np.bincount</code> 한 번으로 2,000장을 센다. 각 행의 합 = 1 확인<br>→ <code>dark_ratio</code>(어두운 2구간), <code>white_ratio</code>(가장 밝은 구간)</p>
+      </div>
+      <div class="box orange">
+        <h3>엣지 세기</h3>
+        <p class="xs" style="margin:0">옆·아래 픽셀과의 밝기 차이(<code>np.diff</code>) dx, dy로 √(dx² + dy²)의 평균. 밝기가 갑자기 바뀌는 곳 = 윤곽. 미분을 이웃 칸의 차이로 계산하는 것과 같은 원리</p>
+      </div>
+      <table class="xs">
+        <tr><th>카테고리</th><th class="num">흰 배경 비율</th><th class="num">엣지 세기</th></tr>
+        <tr><td>Personal Care (화장품류)</td><td class="num">0.86</td><td class="num">0.03</td></tr>
+        <tr><td>Footwear (신발)</td><td class="num">0.79</td><td class="num">0.04</td></tr>
+        <tr><td>Accessories (액세서리)</td><td class="num">0.74</td><td class="num">0.05</td></tr>
+        <tr class="em"><td>Apparel (의류)</td><td class="num">0.62</td><td class="num">0.06</td></tr>
+      </table>
+    </div>
+    <div style="display:flex; flex-direction:column; min-height:0">
+      <div class="imgwrap"><figure style="width:100%"><img src="../outputs/bonus_image_features.png" alt="보너스 이미지 피처"></figure></div>
+      <ul class="xs" style="margin-top:8px">
+        <li>옷은 화면을 넓게 채우고, 향수·화장품은 작게 찍혀 흰 배경이 많다</li>
+        <li>시계·셔츠는 엣지가 세고 선글라스·힐은 약하다 → <b>무늬·단추·시곗바늘처럼 윤곽이 많을수록</b> 세다</li>
+      </ul>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>img_mean과 img_std는 상관이 −0.82로 거의 같은 정보라서, 다른 종류의 정보를 더하려고 히스토그램과 엣지를 만들었습니다.</li>
+    <li>엣지 세기는 의류 0.06, 화장품류 0.03으로 2배 차이가 납니다.</li>
+    <li>평균·표준편차만으로 구분이 어려운 상품도 이 피처를 더하면 카테고리 분류에 쓸 정보가 늘어납니다.</li>
+  </ul></div>
+</section>
+
+<!-- B2. 보너스 2 -->
+<section class="slide" data-title="보너스 2 코호트">
+  <div class="kicker"><span class="tag">보너스 2</span>코호트 분석 · 노트북 10절</div>
+  <h2>첫 구매 월별로 묶어 "다시 오는가"를 본다</h2>
+  <div class="cols c12">
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div class="box">
+        <p class="xs" style="margin:0"><b>코호트</b> = 같은 달에 처음 산 고객 (가입일이 없어 첫 구매 월로 대체)<br><b>k개월 뒤 재구매율</b> = k개월 뒤에도 산 고객 수 ÷ 코호트 고객 수<br><b>왜</b>: 고객이 계속 바뀌는 효과와, 시간이 지나 떠나는 효과를 나눠 본다</p>
+      </div>
+      <div class="box green"><p class="xs" style="margin:0"><b>보통</b>: 1~6개월 재구매율 15~30%<br>(2010-01 ~ 2011-06 코호트 평균 <b>19.6%</b>)</p></div>
+      <div class="box red"><p class="xs" style="margin:0"><b>2010-12 코호트 (76명)</b>: 평균 <b>7.9%</b>로 가장 낮음. 2010-11도 11.0% → 크리스마스 선물을 한 번 사고 떠난 고객으로 보인다 (인사이트 ③)</p></div>
+      <div class="box orange"><p class="xs" style="margin:0"><b>왼쪽 잘림</b>: 2009-12 코호트(951명)는 35~50%로 유독 높다. 데이터가 2009-12에 시작해 그 전부터의 단골이 모두 "첫 구매"로 잡혔다 → 신규 비교에서 제외</p></div>
+      <p class="xs muted" style="margin:0">오른쪽 아래 빈칸은 0%가 아니라 데이터가 끝나(2011-12-09) <b>관측할 수 없는 칸</b> (NaN)</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../outputs/bonus_cohort_heatmap.png" alt="코호트 히트맵"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>코호트(행) × 경과 개월(열)의 재구매율 표라서 히트맵으로 그렸습니다.</li>
+    <li>관측할 수 없는 칸을 0으로 채우면 "아무도 안 왔다"로 잘못 읽히므로 빈칸으로 두었습니다.</li>
+  </ul></div>
+</section>
+
+<!-- B3. 보너스 3 -->
+<section class="slide" data-title="보너스 3 인터랙티브">
+  <div class="kicker"><span class="tag">보너스 3</span>인터랙티브 시각화 · Plotly (이 보너스에만 허용)</div>
+  <h2>고객 5,832명을 마우스로 하나씩 확인한다</h2>
+  <div class="cols c12">
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <table class="xs">
+        <tr><th>요소</th><th>담은 것</th></tr>
+        <tr><td>x축 / y축</td><td>구매 빈도 / 순 구매 금액 (둘 다 로그)</td></tr>
+        <tr><td>색</td><td>세그먼트 (다른 그림과 같은 색)</td></tr>
+        <tr><td>점 크기</td><td>R 점수 (클수록 최근)</td></tr>
+        <tr><td>마우스 올리면</td><td>고객 번호, Recency, Frequency, Monetary, R·F·M 점수</td></tr>
+      </table>
+      <div class="box blue"><p class="xs" style="margin:0"><b>왜 인터랙티브인가</b>: 점 5,832개가 겹쳐 정적 그림에서는 개별 고객을 읽을 수 없다. 확대하고 마우스를 올리면 "이 VIP는 누구인가", "이 At Risk 고객의 마지막 구매는 언제인가"를 바로 확인한다. 범례를 눌러 세그먼트를 켜고 끌 수 있다</p></div>
+      <p class="xs muted" style="margin:0">파일: <code>outputs/rfm_interactive.html</code> · Plotly를 인터넷(CDN)에서 불러오므로 오프라인에서는 오른쪽 차트가 비어 보인다 → <a href="../outputs/rfm_interactive.html" target="_blank">새 탭에서 열기</a></p>
+    </div>
+    <div class="box" style="padding:6px; display:flex; min-height:0">
+      <iframe src="../outputs/rfm_interactive.html" title="RFM 인터랙티브 차트" loading="lazy" style="width:100%; height:100%; border:0; border-radius:8px; background:#fff"></iframe>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>평가 중에는 차트 위에서 마우스를 움직여 VIP 점 하나를 짚어 보이면 좋습니다.</li>
+    <li>Plotly는 과제 제약상 보너스 3에서만 쓸 수 있어 이 그림에만 썼습니다.</li>
+  </ul></div>
+</section>
+
 <!-- 24. 예상 질문 -->
 <section class="slide" data-title="예상 질문">
   <div class="kicker">빠른 답변</div>
