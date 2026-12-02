@@ -97,10 +97,11 @@ README: [수학·통계 준비 5](README.md#5-상관계수-두-변수가-함께-
 - 범위는 −1 ~ 1. 1이면 함께 커지고, −1이면 반대로 움직이고, 0이면 관계가 없다.
 - **무엇을 보나**: Pearson은 "직선에 얼마나 가까운가", Spearman은 "한 방향으로만 함께 움직이는가(순위)".
 - **값 읽기** (대략, Cohen 1988): 절댓값 0.1 미만 거의 없음, 0.1 ~ 0.3 약함, 0.3 ~ 0.5 보통, 0.5 이상 강함.
+- **Spearman은 스스로 정규화한다**: 순위로 바꾸는 단계가 순위 스케일링이고, Pearson 단계가 표준화다. 그래서 순서를 지키는 변환(표준화, Min-Max, 로그)을 해도 값이 그대로다. 이 과제에서 Frequency–Monetary는 로그를 씌우면 Pearson이 0.62 → 0.85로 바뀌지만 Spearman은 0.86 그대로다.
 - **진단**: Spearman이 더 크면 극단값이나 곡선, Pearson이 더 크면 극단값이 만든 가짜 관계, 둘 다 0이어도 U자 관계일 수 있다 → 산점도를 함께 본다.
 - **이 과제에서**: 주문 빈도와 금액은 Pearson 0.62, Spearman 0.86이었다. `Quantity`와 `Price`는 Pearson −0.03인데 Spearman −0.43이었다. 둘이 크게 다르면 극단값이나 곡선 관계를 의심한다.
 
-**공부 포인트**: 예시의 y를 (2, 4, 70)으로 바꿔 Pearson과 Spearman을 다시 계산해 본다. Spearman은 그대로 1.00이고 Pearson만 내려간다. `docs/figures/fig03_correlation.png`의 네 그림과 비교한다.
+**공부 포인트**: 예시의 y를 (2, 4, 70)으로 바꿔 Pearson과 Spearman을 다시 계산해 본다. Spearman은 그대로 1.00이고 Pearson만 내려간다. 이어서 x, y에 로그를 씌워도 Spearman이 1.00인지 확인한다(순위가 그대로이므로). `docs/figures/fig03_correlation.png`의 네 그림과 비교한다.
 
 ---
 
