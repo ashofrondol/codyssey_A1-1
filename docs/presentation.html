@@ -691,6 +691,7 @@ df[column] = df[column].fillna(fill)</pre>
         <li><b>Pearson이 더 크면</b>: 극단값 몇 개가 가짜 관계를 만듦</li>
         <li><b>둘 다 0</b>: 관계 없음 또는 U자 → 산점도 필수</li>
         <li>Pearson = 표준화한 두 변수 곱의 평균 → 단위가 사라져 −1 ~ 1</li>
+        <li>Spearman = 순위로 바꾸기(스케일링) + Pearson → 로그를 씌워도 그대로 (F–M: 로그 후 Pearson 0.85 ≈ Spearman 0.86)</li>
         <li>상관 ≠ 인과: 도매업체가 빈도와 금액을 함께 키웠을 수 있다</li>
       </ul>
     </div>
