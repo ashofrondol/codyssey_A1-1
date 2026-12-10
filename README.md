@@ -27,6 +27,7 @@
 - [결과 요약](#결과-요약)
 - [명세에서 확인할 점](#명세에서-확인할-점)
 - [용어 사전](#용어-사전)
+- [관련 논문](#관련-논문)
 - [참고 자료](#참고-자료)
 
 <details>
@@ -65,6 +66,8 @@
   - [7) 배열의 축(axis)과 벡터 연산](#7-배열의-축axis과-벡터-연산)
   - [8) 분위수와 순위 점수](#8-분위수와-순위-점수)
   - [9) 스케일링: 단위가 다른 값을 같은 눈금으로](#9-스케일링-단위가-다른-값을-같은-눈금으로)
+  - [10) 분포의 모양: 히스토그램과 왜도](#10-분포의-모양-히스토그램과-왜도)
+  - [11) 범주를 숫자로: 인코딩](#11-범주를-숫자로-인코딩)
 - [개념 설명: 왜 이렇게 분석했나](#개념-설명-왜-이렇게-분석했나)
   - [1. 탐색: 먼저 들여다본다](#1-탐색-먼저-들여다본다)
   - [1-1. 전처리 기준: 무엇을 빼고 무엇을 남기나](#1-1-전처리-기준-무엇을-빼고-무엇을-남기나)
@@ -93,6 +96,12 @@
 - [결과 요약](#결과-요약)
 - [명세에서 확인할 점](#명세에서-확인할-점)
 - [용어 사전](#용어-사전)
+- [관련 논문](#관련-논문)
+  - [Pearson (1896): 상관계수를 "곱의 합"으로 정하다](#pearson-1896-상관계수를-곱의-합으로-정하다)
+  - [Spearman (1904): 값 대신 순위로 잰다](#spearman-1904-값-대신-순위로-잰다)
+  - [Anscombe (1973): 계산과 그림을 함께 본다](#anscombe-1973-계산과-그림을-함께-본다)
+  - [Tukey (1971 예비판): 1.5배는 1배와 2배 사이에서 나왔다](#tukey-1971-예비판-15배는-1배와-2배-사이에서-나왔다)
+  - [원문을 확인하지 못한 자료](#원문을-확인하지-못한-자료)
 - [참고 자료](#참고-자료)
 
 </details>
@@ -363,9 +372,9 @@ AI 모델은 데이터에서 배운다. 그런데 현실의 데이터는 빠진 
 |---|---|---|---|
 | 1 | 대표값과 퍼짐 | 평균과 중앙값이 왜 다를 수 있나, 표준편차, 사분위수 | [수학·통계 준비 1~3](#수학통계-준비-숫자로-먼저-이해하기) |
 | 2 | 박스플롯과 IQR | 상자와 수염이 뜻하는 것, 이상치 경계 | 수학·통계 준비 3, [개념 설명 3](#3-이상치-지우기-전에-정체부터-본다) |
-| 3 | 로그 축 | 꼬리가 긴 데이터를 보기 좋게 그리는 법 | 수학·통계 준비 4 |
+| 3 | 로그와 분포의 모양 | 꼬리가 긴 데이터를 그리는 법(로그 축)과 줄이는 법(로그 변환), 히스토그램과 왜도 | 수학·통계 준비 4, 10 |
 | 4 | 상관계수 | Pearson과 Spearman의 차이 | 수학·통계 준비 5, [개념 설명 5](#5-통계와-상관-요약하고-관계를-잰다) |
-| 5 | 배열과 이미지 | 이미지가 숫자 표인 이유, 축(axis), 벡터 연산 | 수학·통계 준비 6, 7, [개념 설명 4](#4-피처-엔지니어링-숫자가-아닌-것을-숫자로) |
+| 5 | 숫자가 아닌 데이터를 숫자로 | 이미지가 숫자 표인 이유, 축(axis), 벡터 연산, 범주의 인코딩 | 수학·통계 준비 6, 7, 11, [개념 설명 4](#4-피처-엔지니어링-숫자가-아닌-것을-숫자로) |
 | 6 | 결측치와 그룹 대치 | 값이 빈 이유, groupby로 채우기 | [개념 설명 2](#2-결측치-왜-비었는지부터-생각한다) |
 | 7 | RFM과 코호트 | 분위 점수, 세그먼트 규칙, 재구매율 | 수학·통계 준비 8, [개념 설명 7, 8](#7-rfm-누가-단골인가) |
 | 8 | 인사이트 쓰기 | 근거·실행·검증 | [비즈니스 인사이트](#비즈니스-인사이트) |
@@ -706,13 +715,40 @@ z-score는 평균과 표준편차로 계산하는데, 그 둘이 극단값에 �
 
 ![박스플롯 읽는 법](docs/figures/fig02_boxplot_anatomy.png)
 
-**왜 하필 1.5배인가**: Tukey가 정한 값이고, 그 이유를 자세히 남기지는 않았다. 다만 데이터가 정규분포(가운데가 볼록한 종 모양)라면 1.5 × IQR 경계는 평균에서 표준편차의 약 2.7배 지점이고, 이 밖에 있는 값은 전체의 약 0.7%뿐이다. "정상적인 데이터라면 거의 안 나오는 값"을 표시하는 기준인 셈이다. 이 과제의 금액처럼 꼬리가 긴 데이터에서는 8%가 넘게 걸린다(개념 설명 3).
+**왜 하필 1.5배인가**: Tukey가 정한 값이다. 책이 나오기 전 예비판(1970년경)을 보면, 처음에는 IQR 1개와 2개 거리를 경계로 써 보다가 2개는 너무 엄격해서 "중간을 잡아" 1.5로 정했다고 적었다. 수학 공식에서 나온 값이 아니라 여러 데이터에 써 보고 고른 경험 규칙이다([관련 논문](#tukey-1971-예비판-15배는-1배와-2배-사이에서-나왔다)). 데이터가 정규분포(가운데가 볼록한 종 모양)라면 1.5 × IQR 경계는 평균에서 표준편차의 약 2.7배 지점이고, 이 밖에 있는 값은 전체의 약 0.7%뿐이다. "정상적인 데이터라면 거의 안 나오는 값"을 표시하는 기준인 셈이다. 이 과제의 금액처럼 꼬리가 긴 데이터에서는 8%가 넘게 걸린다(개념 설명 3).
 
 ### 4) 로그와 로그 축: 10배씩 커지는 값을 한 그림에
 
 **로그(log₁₀)** 는 "10을 몇 번 곱했나"다. log₁₀(10) = 1, log₁₀(100) = 2, log₁₀(1000) = 3이다. 값이 10배 커질 때 로그는 1씩만 커진다.
 
 거래 금액은 0.001파운드부터 168,469파운드까지 1억 배 넘게 차이 난다. 보통 축으로 그리면 거의 모든 점이 왼쪽 끝에 몰린다. **로그 축**으로 그리면 1, 10, 100, 1000이 같은 간격이 되어 전체 모양이 보인다(위 평균·중앙값 그림의 오른쪽). 이 과제의 히스토그램, 박스플롯, RFM 산점도에서 로그 축을 쓴 이유다.
+
+**로그 축과 로그 변환은 다르다**
+
+- **로그 축**: 값은 그대로 두고 **눈금만** 10배마다 같은 간격으로 그린다. 그림에서만 쓴다.
+- **로그 변환**: 값 자체를 log(값)으로 **바꿔서** 계산에 쓴다. 바뀐 값으로 평균, IQR, 상관을 다시 구한다.
+
+**로그 변환이 하는 일: 곱하기를 더하기로**
+
+| 금액 | 2 | 20 | 200 | 2,000 |
+|---|---|---|---|---|
+| 앞 값과의 차이 | - | 18 | 180 | 1,800 |
+| log₁₀(금액) | 0.30 | 1.30 | 2.30 | 3.30 |
+| log의 차이 | - | 1 | 1 | 1 |
+
+- 원래 값에서는 큰 쪽의 차이(1,800)가 작은 쪽의 차이(18)를 압도한다.
+- 로그로 바꾸면 "10배 차이"는 어디서나 똑같이 1이다. 큰 값 쪽으로 길게 늘어진 꼬리가 짧아지고, 분포가 좌우 대칭에 가까워진다.
+- 그래서 금액·횟수처럼 **"몇 배 차이"가 뜻이 있는 값**에 쓴다. 온도처럼 "몇 도 차이"가 뜻인 값에는 맞지 않는다.
+
+**왜 log(값)이 아니라 log(1 + 값)인가**: log(0)은 정의되지 않는다(10을 몇 번 곱해도 0이 안 된다). Recency는 0일인 고객이 있으므로, 코드는 1을 더한 뒤 로그를 씌우는 `np.log1p`를 쓴다. 0은 0으로, 큰 값은 log와 거의 같게 바뀐다.
+
+**이 과제에서 로그 변환으로 바뀐 것**
+
+- IQR 이상치 비율: 원래 금액 8.19% → 로그 금액 1.94% ([개념 설명 3](#3-이상치-지우기-전에-정체부터-본다))
+- Frequency – Monetary의 Pearson 상관: 0.62 → 0.85, Spearman(0.86)과 거의 같아진다 ([개념 설명 5-1](#5-1-스케일링-언제-어떤-방법을-쓰나))
+- R·F·M이 거리에서 차지하는 비중: 표준화만 하면 31 : 33 : 36, 로그 → 표준화는 33 : 33 : 33
+
+Anscombe(1973)도 같은 처방을 적었다. 곡선 관계와 치우친 분포가 "로그를 씌우면 한꺼번에 사라지기도 한다"고 했다([관련 논문](#관련-논문)).
 
 ### 5) 상관계수: 두 변수가 함께 움직이는 정도
 
@@ -735,6 +771,8 @@ z-score는 평균과 표준편차로 계산하는데, 그 둘이 극단값에 �
 ```math
 r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2}\sqrt{\sum (y_i - \bar{y})^2}}
 ```
+
+Karl Pearson이 1896년 논문에서 이 식(차이의 곱의 합 ÷ (개수 × 두 표준편차))을 "가장 좋은 값"으로 정리했다([관련 논문](#pearson-1896-상관계수를-곱의-합으로-정하다)).
 
 다른 말로 하면, **Pearson 상관계수는 두 변수를 각각 표준화([9) 스케일링](#9-스케일링-단위가-다른-값을-같은-눈금으로))한 뒤 곱해서 평균 낸 값**이다.
 - 표준화하면 x는 (−1, 0, 1), y는 (−0.93, −0.13, 1.06)이 된다.
@@ -916,7 +954,19 @@ r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2}\sqr
 | A와 B | (290 ÷ 208.38)² = 1.94 | (18 ÷ 12.77)² = 1.99 | (500 ÷ 13,848)² = 0.001 | √3.93 ≈ **1.98** |
 | A와 C | (2 ÷ 208.38)² = 0.0001 | (2 ÷ 12.77)² = 0.02 | (4,000 ÷ 13,848)² = 0.08 | √0.11 ≈ **0.33** |
 
-이제 A와 C가 가깝고(0.33), B가 멀다(1.98). 이렇게 단위가 다른 값을 같은 눈금으로 맞추는 일이 **스케일링**이다. **정규화**(normalization)라고도 부른다.
+이제 A와 C가 가깝고(0.33), B가 멀다(1.98). 이렇게 단위가 다른 값을 같은 눈금으로 맞추는 일이 **스케일링**이다. 넓은 뜻으로 **정규화**(normalization)라고도 부르지만, 이 말은 쓰는 사람마다 뜻이 달라서 아래처럼 구분해 둔다.
+
+**표준화와 정규화: 이름이 헷갈리는 세 가지**
+
+| 말 | 흔히 가리키는 것 | 결과 | 숫자 예시 (10, 20, 30) |
+|---|---|---|---|
+| **표준화** (standardization) | (값 − 평균) ÷ 표준편차 | 평균 0, 표준편차 1. 범위는 정해져 있지 않다 | −1.22, 0, 1.22 |
+| **정규화** (좁은 뜻, Min-Max) | (값 − 최솟값) ÷ (최댓값 − 최솟값) | 0 ~ 1 사이 | 0, 0.5, 1 |
+| **정규분포** (normal distribution) | 가운데가 볼록한 종 모양 **분포의 이름** | 변환이 아니다 | - |
+
+- 표준화 예시는 n으로 나눈 표준편차 8.16으로 계산했다(10 → (10 − 20) ÷ 8.16 = −1.22).
+- **표준화를 해도 분포의 모양은 바뀌지 않는다.** 꼬리가 긴 금액을 표준화하면 꼬리가 긴 채로 평균 0, 표준편차 1이 될 뿐 정규분포가 되지 않는다. 이 과제에서 표준화한 Monetary의 범위가 −0.20 ~ 41.57로 한쪽으로 길게 남은 것이 그 예다([개념 설명 5-1](#5-1-스케일링-언제-어떤-방법을-쓰나)). 모양을 바꾸려면 로그 같은 변환이 필요하다.
+- 책이나 라이브러리에서 "정규화"라는 말이 나오면 어떤 계산인지 공식을 확인한다. scikit-learn에서는 `StandardScaler`가 표준화, `MinMaxScaler`가 Min-Max이고, `Normalizer`는 또 다르다(행 하나의 길이를 1로 맞춘다).
 
 **네 가지 방법**: 모두 `(값 − 중심) ÷ 폭` 한 줄이고, 방법마다 중심과 폭만 다르다.
 
@@ -935,6 +985,74 @@ r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2}\sqr
 - **픽셀 값 ÷ 255**: 0 ~ 255 범위를 0 ~ 1로 맞췄다. 범위가 정해진 값이라 Min-Max와 같은 생각이다.
 - **거래 금액의 로그 축**: 그림에서 쓴 로그 변환이다.
 - **RFM 5분위 점수**(위 8번): 값 대신 순위를 쓰는 스케일링이다.
+
+### 10) 분포의 모양: 히스토그램과 왜도
+
+**분포**는 "어떤 값이 몇 번 나왔나"의 전체 모습이다. **히스토그램**은 값의 범위를 같은 폭의 구간으로 나누고, 구간마다 개수를 막대로 세운 그림이다.
+
+**숫자로 보기**: 주문 금액 2, 3, 3, 4, 7, 8, 12, 25를 폭 5인 구간으로 나눈다.
+
+| 구간 | 0 ~ 5 | 5 ~ 10 | 10 ~ 15 | 15 ~ 20 | 20 ~ 25 | 25 ~ 30 |
+|---|---|---|---|---|---|---|
+| 개수 | 4 (2, 3, 3, 4) | 2 (7, 8) | 1 (12) | 0 | 0 | 1 (25) |
+
+막대가 왼쪽에 높게 몰리고 오른쪽으로 낮고 길게 이어진다. 이런 모양을 **오른쪽으로 치우친 분포**(오른쪽 꼬리가 긴 분포, right-skewed)라고 한다. 구간 폭을 너무 넓게 잡으면 모양이 뭉개지고, 너무 좁게 잡으면 막대가 들쭉날쭉해진다. 그래서 히스토그램은 구간 수를 바꿔 가며 몇 번 그려 본다.
+
+**왜도(skewness): 치우친 정도를 숫자 하나로**
+
+왜도는 z-score([2) 분산과 표준편차](#2-분산과-표준편차-얼마나-퍼져-있나))를 **세제곱해서 평균** 낸 값이다.
+
+```math
+\text{왜도} = \frac{1}{n}\sum_{i=1}^{n} z_i^{3}, \qquad z_i = \frac{x_i - \bar{x}}{\text{표준편차}}
+```
+
+- 세제곱은 부호를 남긴다. 평균보다 큰 값은 +, 작은 값은 −로 더해진다.
+- 세제곱은 큰 값을 훨씬 크게 만든다. z = 2는 8이 되고, z = 0.5는 0.125밖에 안 된다. 그래서 **한쪽 끝에 멀리 떨어진 값이 있으면 그쪽 부호가 이긴다.**
+
+| 데이터 | 평균 | 표준편차 | z-score | z³ | 왜도 |
+|---|---|---|---|---|---|
+| 1, 2, 3, 4, 5 (좌우 대칭) | 3 | 1.41 | −1.41, −0.71, 0, 0.71, 1.41 | −2.83, −0.35, 0, 0.35, 2.83 | **0** |
+| 2, 3, 3, 4, 88 (1번 예시) | 20 | 34.0 | −0.53, −0.50, −0.50, −0.47, 2.00 | −0.15, −0.13, −0.13, −0.10, 8.00 | **1.50** |
+
+(표준편차는 n으로 나눈 값이다.) 대칭이면 +와 −가 지워져 0, 오른쪽 꼬리가 길면 +, 왼쪽 꼬리가 길면 −가 된다. 대략 절댓값이 1을 넘으면 "많이 치우쳤다"고 읽는다.
+
+**왜도를 계산하지 않고도 알 수 있는 두 신호**
+
+1. **평균과 중앙값**: 오른쪽 꼬리가 길면 평균이 중앙값보다 크다([1) 평균과 중앙값](#1-평균과-중앙값-보통을-뜻하는-두-가지-방법)).
+2. **사분위수의 간격**: 오른쪽 꼬리가 길면 중앙값 → Q3 간격이 Q1 → 중앙값 간격보다 넓다.
+
+| 이 과제의 값 | Q1 | 중앙값 | Q3 | 평균 | 중앙값 − Q1 | Q3 − 중앙값 | 읽는 법 |
+|---|---|---|---|---|---|---|---|
+| 거래 금액 (파운드) | 4.13 | 10.08 | 17.70 | 19.58 | 5.95 | 7.62 | 평균이 중앙값의 약 2배, 위쪽 간격이 넓다 → 오른쪽 꼬리 |
+| 고객별 Monetary (파운드) | 333.79 | 843.74 | 2,179.89 | 2,805.48 | 509.95 | 1,336.15 | 평균이 Q3보다도 크다 → 꼬리가 아주 길다 |
+
+두 값 모두 오른쪽으로 치우쳤다. 이 판단이 로그 축, IQR, Spearman, 로그 → 표준화를 고른 출발점이다. 로그를 씌우면 치우침이 줄어드는 이유는 [4) 로그](#4-로그와-로그-축-10배씩-커지는-값을-한-그림에)에 있다.
+
+### 11) 범주를 숫자로: 인코딩
+
+`Country`, `masterCategory` 같은 **범주형** 값은 글자라서 그대로는 평균을 내거나 모델에 넣을 수 없다. 숫자로 바꾸는 일을 **인코딩**(encoding)이라고 한다. 먼저 범주에 순서가 있는지 본다.
+
+| 종류 | 뜻 | 이 과제의 예 |
+|---|---|---|
+| **명목형** | 순서가 없는 이름표 | `Country`, `masterCategory`, `baseColour`, `Customer ID` |
+| **순서형** | 순서는 있지만 간격이 같다는 보장이 없다 | RFM 점수 1 ~ 5점, 세그먼트(VIP → Churned) |
+
+**방법 1. 번호 붙이기 (레이블 인코딩)**: Apparel = 0, Accessories = 1, Footwear = 2, …
+
+- 순서형에는 자연스럽다. RFM 점수가 이미 이 방식이다.
+- 명목형에 쓰면 **없는 순서와 거리**가 생긴다. "Footwear(2)는 Apparel(0)보다 크다", "Apparel과 Footwear의 평균은 Accessories(1)다" 같은 뜻 없는 계산이 가능해진다. `Customer ID`를 크기로 비교하면 안 되는 것([개념 설명 3](#3-이상치-지우기-전에-정체부터-본다))과 같은 이유다.
+
+**방법 2. 원-핫 인코딩 (one-hot)**: 범주마다 0/1 열을 하나씩 만든다.
+
+| 상품 | `masterCategory` | is_Apparel | is_Accessories | is_Footwear | is_Personal Care | is_Free Items |
+|---|---|---|---|---|---|---|
+| 티셔츠 | Apparel | **1** | 0 | 0 | 0 | 0 |
+| 샌들 | Footwear | 0 | 0 | **1** | 0 | 0 |
+
+- 모든 범주가 서로 같은 거리라서 가짜 순서가 생기지 않는다. 그리고 0/1 열의 평균은 그대로 **비율**이 된다. 상품 2,000개에서 is_Apparel의 평균은 1,000 ÷ 2,000 = 0.5다.
+- 대신 범주 수만큼 열이 늘어난다. `masterCategory`는 5열이지만, `Country`는 43열, `articleType`은 93열이 된다.
+
+**이 과제에서 쓴 방법**: 이탈 예측 피처 `is_uk`([다음 단계](#다음-단계-머신러닝으로-확장))는 `Country` 43개국을 "영국이면 1, 아니면 0" 한 열로 줄인 인코딩이다. 거래 행의 91.9%가 영국이라, 나머지 42개국을 하나씩 열로 만들면 거의 0만 있는 열이 42개 생기기 때문이다. 드문 범주를 "기타"로 묶는 것도 인코딩의 한 방법이다.
 
 ## 개념 설명: 왜 이렇게 분석했나
 
@@ -998,7 +1116,7 @@ Tukey가 말한 EDA의 핵심은 **계산하기 전에 보라**는 것이다. `i
 
 ### 2. 결측치: 왜 비었는지부터 생각한다
 
-값이 빈 이유에 따라 처리 방법이 달라진다. Rubin이 제시한 틀로 보통 세 가지로 나눈다.
+값이 빈 이유에 따라 처리 방법이 달라진다. Rubin이 제시한 틀로 보통 세 가지로 나눈다(출처와 확인 범위는 [관련 논문](#원문을-확인하지-못한-자료)).
 
 | 종류 | 뜻 | 예 | 처리 |
 |---|---|---|---|
@@ -1167,7 +1285,7 @@ IQR 규칙은 "드문 값"을 찾아 줄 뿐, 그 값이 **틀린 값**인지는
 - **대표값**: 거래 금액은 평균(19.58)과 중앙값(10.08)이 두 배 차이 나므로 둘을 함께 보고, "보통 거래"는 중앙값으로 말했다.
 - **퍼짐**: 표준편차(199.98)가 평균의 10배다. 몇 건의 거대 거래가 퍼짐을 지배한다는 신호다. 그래서 퍼짐은 사분위수(4.13 ~ 17.70)로도 함께 봤다.
 - **상관**: Pearson과 Spearman을 항상 같이 계산했다. 둘이 크게 다르면(`Quantity`–`Price` −0.03 vs −0.43) 극단값이나 곡선 관계가 숨어 있다는 신호다.
-- **Spearman 직접 구현**: pandas의 Spearman은 허용 라이브러리가 아닌 SciPy를 부른다. 정의대로 "순위로 바꾼 뒤 Pearson"을 계산하면 되므로 `rank()`와 `corr()`로 직접 구현했다.
+- **Spearman 직접 구현**: pandas의 Spearman은 허용 라이브러리가 아닌 SciPy를 부른다. 정의대로 "순위로 바꾼 뒤 Pearson"을 계산하면 되므로 `rank()`와 `corr()`로 직접 구현했다. Spearman(1904)의 원 논문도 "점수 대신 순위를 넣고 Pearson의 곱 방법을 그대로 쓰라"고 했다([관련 논문](#spearman-1904-값-대신-순위로-잰다)).
 
 **상관 쌍을 고른 이유: 각 쌍이 답하려던 질문**
 
@@ -1190,7 +1308,7 @@ IQR 규칙은 "드문 값"을 찾아 줄 뿐, 그 값이 **틀린 값**인지는
 
 | 방법 | R | F | M | Monetary 범위 | 판단 |
 |---|---|---|---|---|---|
-| 원래 값 | 0% | 0% | **100%** | 2.92.90 ~ 578,409 | 금액이 거리를 혼자 정한다 |
+| 원래 값 | 0% | 0% | **100%** | 2.90 ~ 578,409 | 금액이 거리를 혼자 정한다 |
 | Min-Max | **98%** | 2% | 1% | 0 ~ 1 (고객 91%가 0.01 미만) | 최댓값 한 명이 기준이 되어 F, M이 0 근처에 몰린다 |
 | 로버스트 | 0% | 7% | **93%** | −0.46 ~ 312.86 | 기준은 안 흔들리지만 극단값이 그대로 남는다 |
 | 표준화 | 31% | 33% | 36% | −0.20 ~ 41.57 | 평균으로는 고르지만, 극단 고객 몇 명이 끼면 M이 거리를 정한다 |
@@ -1237,6 +1355,7 @@ IQR 규칙은 "드문 값"을 찾아 줄 뿐, 그 값이 **틀린 값**인지는
 통계학자 Anscombe는 1973년에 데이터 네 묶음을 만들었다(**앤스컴 콰르텟**).
 - 네 묶음 모두 x의 평균 9, y의 평균 7.50, 상관계수 0.816, 회귀선 y = 3 + 0.5x로 요약 통계가 거의 같다.
 - 그런데 그려 보면 모양이 전혀 다르다. 하나는 직선, 하나는 곡선, 하나는 직선에 극단값 하나, 하나는 점 대부분이 한 세로줄에 모여 있다.
+- 원 논문의 첫 문장은 "그래프는 좋은 통계 분석에 꼭 필요하다"이다([관련 논문](#anscombe-1973-계산과-그림을-함께-본다)).
 - 숫자 요약은 모양을 숨긴다. 이 과제에서도 거래 금액의 평균(19.58)과 표준편차(199.98)만 봤다면, 대부분이 4 ~ 18파운드에 모여 있고 소수의 대량 주문이 꼬리를 만든다는 모양은 히스토그램을 그리고 나서야 보였다.
 
 **어떤 그래프가 잘 읽히나: 눈이 정확하게 비교하는 순서**
@@ -1515,6 +1634,118 @@ README.md에 비즈니스 인사이트를 3가지 이상 쓰고, 각 인사이�
 | 배치 처리 | 데이터를 일정한 묶음씩 나눠 처리하는 것 | 개념 설명 4 |
 | 타깃 (target) | 모델이 맞히려는 값. 여기서는 이탈 여부 `churn` | 다음 단계: 머신러닝으로 확장 |
 | 데이터 누수 | 예측 시점에는 알 수 없는 정보(미래 거래)가 피처에 섞이는 것 | 다음 단계: 머신러닝으로 확장 |
+| 로그 변환 | 값 자체를 log(1 + 값)으로 바꾸는 것. "10배 차이"를 "1칸 차이"로 만들어 긴 꼬리를 줄인다. 눈금만 바꾸는 로그 축과 다르다 | 수학·통계 준비 4 |
+| 히스토그램 | 값의 범위를 같은 폭의 구간으로 나눠 구간마다 개수를 막대로 세운 그림 | 수학·통계 준비 10 |
+| 왜도 (skewness) | 분포가 한쪽으로 치우친 정도. z-score를 세제곱해 평균 낸 값. 대칭이면 0, 오른쪽 꼬리가 길면 + | 수학·통계 준비 10 |
+| 정규분포 | 가운데가 볼록한 종 모양 분포의 이름. 표준화나 정규화를 해도 데이터가 정규분포가 되지는 않는다 | 수학·통계 준비 2, 9 |
+| 명목형 / 순서형 | 순서가 없는 범주(나라, 카테고리) / 순서는 있는 범주(RFM 1 ~ 5점) | 수학·통계 준비 11 |
+| 인코딩 (레이블 / 원-핫) | 범주를 숫자로 바꾸는 것. 번호 붙이기 / 범주마다 0·1 열 만들기 | 수학·통계 준비 11 |
+| product moment (곱의 합) | 두 변수의 "평균과의 차이"를 곱해 더한 값. Pearson 상관계수의 분자라서 Pearson 상관을 product-moment correlation이라 부른다 | 관련 논문 |
+
+## 관련 논문
+
+이 과제에서 쓴 방법이 처음 나온 논문을 찾아, **원문에서 직접 확인한 문장만** 짧게 옮겼다. 따옴표 안은 원문 그대로(영어)이고 괄호 안은 쪽 번호다. 아래에 쉬운 말 풀이와 이 과제의 결과를 붙였다. 오래된 논문은 스캔본이라 수식 기호는 원문 표기를 그대로 두었다. 원문을 구하지 못한 자료는 인용 없이 요약만 적고 **원문 확인 못 함**으로 표시했다. 전체 서지는 [참고 자료](#참고-자료)에 있다.
+
+| 자료 | 이 과제에서 쓴 곳 | 원문 확인 |
+|---|---|---|
+| [Pearson (1896)](#pearson-1896-상관계수를-곱의-합으로-정하다) | Pearson 상관계수 | 확인 (스캔본) |
+| [Spearman (1904)](#spearman-1904-값-대신-순위로-잰다) | Spearman 순위 상관 직접 구현 | 확인 (2010년 재수록본) |
+| [Anscombe (1973)](#anscombe-1973-계산과-그림을-함께-본다) | 그래프로 확인, 이상치 정체 확인, 로그 변환 | 확인 (스캔본) |
+| [Tukey (1971 예비판, 1977)](#tukey-1971-예비판-15배는-1배와-2배-사이에서-나왔다) | 박스플롯, 1.5 × IQR | 1971 예비판만 확인 |
+| [그 밖의 자료](#원문을-확인하지-못한-자료) | 결측 분류, 코호트, RFM, 그래프 읽기 순서 | 원문 확인 못 함 |
+
+### Pearson (1896): 상관계수를 "곱의 합"으로 정하다
+
+**K. Pearson, "Mathematical Contributions to the Theory of Evolution. III. Regression, Heredity, and Panmixia," *Philosophical Transactions of the Royal Society of London, Series A* 187 (1896), 253–318.** (확인한 사본: [Internet Archive 스캔본](https://archive.org/details/philtrans00702488))
+
+Galton은 부모와 자녀의 키처럼 "함께 변하는 정도"라는 생각을 냈다. Pearson은 그 값을 **어떻게 계산하는 것이 가장 좋은가**를 따졌다.
+
+> "Thus, it appears that the observed result is the most probable, when r is given the value S (xy)/(nσ₁σ₂)." (p. 265)
+
+- S는 합(Σ), x와 y는 각 값이 평균에서 떨어진 차이, n은 쌍의 개수, σ₁과 σ₂는 두 변수의 표준편차다.
+- [수학·통계 준비 5](#5-상관계수-두-변수가-함께-움직이는-정도)에서 x = (1, 2, 3), y = (2, 4, 7)로 손계산한 식과 같다. 차이끼리 곱해 모으고(S(xy) = 5.0), 개수와 두 표준편차로 나눠 단위를 없앤다(0.99).
+- "가장 그럴듯하다(most probable)"는 말은, 여러 r 후보 중 이 값일 때 실제로 관측한 데이터가 나올 가능성이 가장 크다는 뜻이다.
+
+> "It seems desirable to draw special attention to this best value of the correlation coefficient, as it has hitherto been frequently calculated by methods of somewhat arbitrary character, involving only a portion of the observations." (p. 265, 각주)
+
+그 전에는 관측값 일부만 골라 상관을 어림하곤 했다. Pearson의 식은 **모든 쌍을 다 쓴다.** 이 과제의 `correlations()`도 일부를 고르지 않고 고객 5,832명 전체(R·F·M), 판매 거래 전체(`Quantity`–`Price`), 상품 2,000개 전체(이미지·텍스트 피처)로 계산했다.
+
+> "so S (ξη) is a product moment, and its vanishing marks the absence of correlation, or directions of independent variation." (p. 279)
+
+- "곱의 합(product moment)이 0이 되면 상관이 없다"는 뜻이다. 그래서 지금도 Pearson 상관을 **product-moment correlation**이라 부른다.
+- 이 과제에서는 `name_word_count`–`img_std`가 0.02로 거의 0이다. 상품명 길이와 이미지 대비는 함께 움직이지 않는다.
+- **주의**: 같은 쪽에서 Pearson은 곱의 합이 0이면 두 변수가 "독립"이라는 뜻으로도 썼다. 지금은 그렇게 읽지 않는다. [상관계수 그림](#5-상관계수-두-변수가-함께-움직이는-정도)의 5번(U자)처럼 y가 x에 완전히 묶여 있어도 0이 나온다. 0은 "**직선으로 함께 움직이지 않는다**"이지 "아무 관계가 없다"가 아니다.
+
+### Spearman (1904): 값 대신 순위로 잰다
+
+**C. Spearman, "The Proof and Measurement of Association between Two Things," *The American Journal of Psychology* 15 (1904), 72–101.** (확인한 사본: *International Journal of Epidemiology* 39(5) (2010), 1137–1150 재수록본, [PDF](https://gwern.net/doc/psychology/1904-spearman.pdf). 아래 쪽 번호는 재수록본 기준)
+
+> "Precisely the same method of calculation may be again used in the latter case, simply substituting the inverse ranks, 97, 80, etc., for the performances, 8,000, 6,000, etc." (p. 1140)
+
+- 바로 앞 문장의 예: 시험에서 A는 8,000점, B는 6,000점을 받았다. 이것을 "100명 중 A는 3등, B는 20등"으로 말할 수도 있다. 거꾸로 센 순위(97, 80)를 점수 대신 넣고, **Pearson의 곱 방법(product moments)을 그대로** 쓰라는 것이다.
+- 이 과제의 Spearman 구현이 정확히 이것이다. `correlations(method="spearman")`은 두 열을 `rank()`로 순위로 바꾼 뒤 `corr()`(Pearson)을 계산한다([개념 설명 5](#5-통계와-상관-요약하고-관계를-잰다)).
+- 논문에는 순위 차이의 합만으로 빨리 어림하는 보조 공식(R = 1 − 3Sd/(n² − 1), p. 1144)도 있다. 오늘 교과서의 1 − 6Σd²/(n(n² − 1))과는 다른 식이다. 이 과제는 보조 공식이 아니라 위의 "순위에 Pearson" 방법을 썼다.
+
+> "In a normal frequency curve, the outlying exceptional cases are much more spaced apart than are those nearer to the average; hence, any accident disturbing the position of these exceptional cases will have unduly great effect on the general result of the correlation" (p. 1141)
+
+- 끝에 있는 값들은 서로 멀리 떨어져 있어서, 그 몇 개가 상관 전체를 좌우한다는 말이다. 순위로 바꾸면 1등과 2등의 간격도 1, 500등과 501등의 간격도 1이 된다.
+- 이 과제의 `Quantity`–`Price`: Pearson **−0.03**, Spearman **−0.43**. 대량 주문 몇 건이 Pearson의 직선 관계를 가렸고, 순위로 보면 "싼 상품일수록 많이 산다"가 드러났다.
+
+> "By means of rank, a series presenting the normal frequency curve can be compared on even terms with another series whose curve is entirely different." (p. 1141)
+
+- 분포 모양이 전혀 다른 두 변수도 순위로 바꾸면 같은 조건에서 비교할 수 있다는 뜻이다.
+- 이 과제의 Frequency(대부분 1 ~ 7회)와 Monetary(꼬리가 아주 긴 금액)가 그런 예다. Pearson은 0.62이고, 둘에 로그를 씌워 모양을 비슷하게 맞춰야 0.85가 된다. Spearman은 로그를 씌우든 말든 0.86이다([개념 설명 5-1](#5-1-스케일링-언제-어떤-방법을-쓰나)).
+
+### Anscombe (1973): 계산과 그림을 함께 본다
+
+**F. J. Anscombe, "Graphs in Statistical Analysis," *The American Statistician* 27(1) (1973), 17–21.** https://doi.org/10.1080/00031305.1973.10478966 (확인한 사본: JSTOR 스캔본, [University of North Texas 강의 자료 보관본](https://web.archive.org/web/2013/http://www.unt.edu/rss/class/Jon/MiscDocs/1973_Anscombe_theQuartet.pdf))
+
+> "Graphs are essential to good statistical analysis." (p. 17, 초록)
+>
+> "A computer should make both calculations and graphs. Both sorts of output should be studied; each will contribute to understanding." (p. 17)
+
+- 논문은 이 말을 증명하려고 평균·상관계수·회귀선이 같은데 그림은 전혀 다른 네 데이터(**앤스컴 콰르텟**)를 보였다([개념 설명 6](#6-시각화-질문에-맞는-그래프-고르기)).
+- 이 과제도 `summary_stats` 표와 6종 차트를 함께 냈다. 거래 금액의 평균 19.58, 표준편차 199.98만으로는 "대부분 4 ~ 18파운드에 몰려 있고 소수의 대량 주문이 꼬리를 만든다"는 모양을 알 수 없고, 히스토그램을 그려야 보인다.
+
+> "Special study of the outliers may prove very rewarding." (p. 18)
+
+- 바로 앞에서 Anscombe는 이상치를 보면 먼저 값이 "잘못 옮겨 적히지 않았는지" 확인하라고 했다. 그다음 진짜 값이라면 따로 떼어 살펴보라는 것이다.
+- 이 과제의 [이상치의 정체](#3-이상치-지우기-전에-정체부터-본다)가 그 작업이다. 80,995개 주문은 바로 취소된 주문, `Manual` 25,111파운드는 상품이 아닌 수동 조정, 24개 이상 주문 다수는 도매 고객의 정상 주문이었다. 지우기 전에 들여다봤기 때문에 VIP 매출을 지우는 실수를 피했다.
+
+> "Sometimes, if we are lucky, effects (2), (3) and (4) can be removed simultaneously by a transformation of the scale in which y is expressed, as by taking logarithms." (p. 18)
+
+- (2)는 휘어진 관계, (3)은 값이 커질수록 흩어짐도 커지는 것, (4)는 한쪽으로 치우친 분포다. 로그 한 번으로 셋이 함께 풀릴 때가 있다는 말이다.
+- 이 과제에서 로그 변환으로 IQR 이상치 비율이 8.19% → 1.94%로 줄고, Frequency–Monetary의 Pearson이 0.62 → 0.85가 됐다([수학·통계 준비 4](#4-로그와-로그-축-10배씩-커지는-값을-한-그림에)).
+
+### Tukey (1971 예비판): 1.5배는 1배와 2배 사이에서 나왔다
+
+**J. W. Tukey, *Exploratory Data Analysis*, Limited Preliminary Edition, Vol. I, Chapter 5 "Visual Summaries" (Addison-Wesley, 저작권 표기 1970, 1971년 판매본).** (확인한 사본: [Internet Archive, 수강생이 보관한 예비판 스캔본](https://archive.org/details/tukey-eda-preliminary). 쪽 번호는 예비판의 "장-쪽" 표기)
+
+박스플롯과 1.5 × IQR 규칙은 보통 1977년 책 *Exploratory Data Analysis*로 인용한다. 그 책은 무료 원문을 구하지 못해 **원문 확인 못 함**이다. 대신 책이 나오기 전 강의용으로 돌던 예비판에서 1.5가 정해지는 과정을 확인했다. 예비판의 hinge(힌지)는 사분위수(Q1, Q3)와 거의 같은 값이고, midspread(dh)는 힌지 사이의 폭, 곧 IQR이다.
+
+> "A little experimentation shows us that we do quite well by laying off one midspread beyond each hinge, and using the far ends as the inner dividing values." (p. 5-16)
+
+먼저 힌지에서 **IQR 1개만큼** 바깥에 안쪽 경계를 두고, 그 밖의 값을 "outside"라 불렀다.
+
+> "If we try such a rule for a while, we find that it seems too stringent. So we split the difference and set three-halves values" (p. 5-17)
+
+바깥쪽 경계를 정할 때는 IQR을 한 번 더 더해 **2개** 거리를 생각했다가, 써 보니 너무 엄격해서 1과 2의 **중간인 3/2(= 1.5)** 로 정했다는 말이다. 이 1.5 × IQR 밖의 값을 "detached"(동떨어진 값)라 불렀다. 그러니까 1.5는 수학 공식에서 나온 값이 아니라 **여러 데이터에 써 보고 고른 경험 규칙**이다. [수학·통계 준비 3](#3-사분위수-iqr-박스플롯)의 "왜 하필 1.5배인가"에 대한 원문의 답이다.
+
+> "for detached observations, the fraction is likely to be nearer one in two hundred." (p. 5-21)
+
+- "고르게 생긴(well-behaved) 데이터라면 1.5 × IQR 밖의 값은 200개 중 1개(0.5%) 정도"라는 어림이다. 같은 쪽에서 1 × IQR 밖(outside)은 20개 중 1개(5%) 정도라고 했다.
+- 정규분포에서 1.5 × IQR 밖이 약 0.7%라는 계산([수학·통계 준비 3](#3-사분위수-iqr-박스플롯))과 거의 같다.
+- 이 과제의 거래 금액은 1.5 × IQR 밖이 **8.19%** 로, 어림값 0.5%의 16배다. "이 데이터는 고르게 생긴 데이터가 아니라 꼬리가 아주 길다"는 신호이고, 이상치를 지우지 않고 정체부터 확인한 이유다([개념 설명 3](#3-이상치-지우기-전에-정체부터-본다)).
+- 예비판의 이름과 1977년 책의 이름은 다르다. 이 문서의 개념 설명 3은 흔히 인용되는 1977년 책의 구분(1.5 × IQR 밖 "outside", 3 × IQR 밖 "far out")을 따랐다. 1977년 책의 원문 문장은 확인하지 못했다.
+
+### 원문을 확인하지 못한 자료
+
+아래 자료는 무료 원문을 구하지 못해 **원문 확인 못 함**이다. 인용 없이 이 과제와의 관계만 적는다.
+
+- **D. B. Rubin, "Inference and Missing Data," *Biometrika* 63(3) (1976), 581–592.** 결측을 "왜 비었나"로 나누는 틀의 출발점이다. 원문은 확인하지 못했고, 같은 내용의 1975년 ETS 연구 보고서([RB-75-14](https://www.ets.org/research/policy_research_reports/publications/report/1975/hrri.html)) 초록만 확인했다. 초록의 요지는 "결측이 **무작위(missing at random)** 라는 조건이 맞으면, 값이 비게 된 과정을 따로 모형에 넣지 않고 관측된 값만으로 추론해도 된다"는 것이다. 이 과제에서 상품명 결측을 같은 상품 코드로 채우고, 고객 번호 결측은 원인을 알 수 없어 채우지 않은 판단이 이 구분에서 나왔다([개념 설명 2](#2-결측치-왜-비었는지부터-생각한다)). 결측이 완전 무작위(MCAR)인지 통계적으로 검정하는 방법(Little, 1988)은 이 과제에서 쓰지 않았다.
+- **N. B. Ryder, "The Cohort as a Concept in the Study of Social Change," *American Sociological Review* 30(6) (1965), 843–861.** 같은 시기에 같은 일을 겪은 집단(코호트)을 단위로 변화를 보자는 제안이다. 이 과제의 첫 구매 월별 재구매율 히트맵([개념 설명 8](#8-코호트-시간이-지나도-다시-오는가))이 이 생각을 쓴다.
+- **A. M. Hughes, *Strategic Database Marketing* (1994); J. R. Bult & T. Wansbeek, "Optimal Selection for Direct Mail," *Marketing Science* 14(4) (1995), 378–394.** RFM을 5단계 점수로 쓰는 방식과, 우편 발송 대상을 통계 모형으로 고르는 문제를 다룬다. 이 과제의 RFM 5분위 점수와 세그먼트 규칙([개념 설명 7](#7-rfm-누가-단골인가))의 배경이다.
+- **W. S. Cleveland & R. McGill, "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods," *Journal of the American Statistical Association* 79(387) (1984), 531–554.** 위치 > 길이 > 각도 > 면적 > 색 순서로 정확하게 읽힌다는 실험이다. 파이 대신 막대를 쓰고 히트맵에 숫자를 적은 이유다([개념 설명 6](#6-시각화-질문에-맞는-그래프-고르기)). 공개된 강의용 사본이 있으나 이 작업 환경에서 접속되지 않아 확인하지 못했다.
 
 ## 참고 자료
 
@@ -1526,14 +1757,18 @@ README.md에 비즈니스 인사이트를 3가지 이상 쓰고, 각 인사이�
 - Param Aggarwal, [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), Kaggle (MIT). 이 과제에서는 [Hugging Face 미러 `ashraq/fashion-product-images-small`](https://huggingface.co/datasets/ashraq/fashion-product-images-small)에서 표본을 받았다.
 - 그 밖의 후보와 라이선스: [데이터셋 후보](#데이터셋-후보)
 
+원 논문 발췌와 원문 확인 여부는 [관련 논문](#관련-논문)에 따로 정리했다.
+
 **배경과 역사 출처**
 
 - John W. Tukey, *Exploratory Data Analysis* (Addison-Wesley, 1977). 박스플롯과 1.5 × IQR 경계. [Wolfram MathWorld: Box-and-Whisker Plot](https://mathworld.wolfram.com/Box-and-WhiskerPlot.html)
-- Charles Spearman, "The Proof and Measurement of Association between Two Things", *The American Journal of Psychology* 15 (1904), 72–101. [원문 PDF](https://www.gwern.net/doc/psychology/1904-spearman.pdf)
+- John W. Tukey, *Exploratory Data Analysis*, Limited Preliminary Edition, Vol. I (Addison-Wesley, 저작권 표기 1970). 1.5 × IQR이 정해진 과정. [Internet Archive 스캔본](https://archive.org/details/tukey-eda-preliminary)
+- Karl Pearson, "Mathematical Contributions to the Theory of Evolution. III. Regression, Heredity, and Panmixia", *Philosophical Transactions of the Royal Society of London, Series A* 187 (1896), 253–318. https://doi.org/10.1098/rsta.1896.0007 · [Internet Archive 스캔본](https://archive.org/details/philtrans00702488)
+- Charles Spearman, "The Proof and Measurement of Association between Two Things", *The American Journal of Psychology* 15 (1904), 72–101. *International Journal of Epidemiology* 39(5) (2010), 1137–1150 재수록. [재수록본 PDF](https://gwern.net/doc/psychology/1904-spearman.pdf)
 - Pareto 원리와 Juran: [Wikipedia: Pareto principle](https://en.wikipedia.org/wiki/Pareto_principle), [J. M. Juran, "The Non-Pareto Principle" (1974)](https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf)
-- Norman B. Ryder, "The Cohort as a Concept in the Study of Social Change", *American Sociological Review* 30 (1965). [재수록본 정보](https://ideas.repec.org/h/spr/sprchp/978-1-4613-8536-3_2.html)
-- Donald B. Rubin, "Inference and Missing Data", *Biometrika* 63 (1976). 결측 분류 해설: [Stef van Buuren, *Flexible Imputation of Missing Data*, 1.2절](https://stefvanbuuren.name/fimd/sec-MCAR.html)
-- RFM의 역사: Arthur M. Hughes, *Strategic Database Marketing* (1994); Bult & Wansbeek, "Optimal Selection for Direct Mail", *Marketing Science* (1995). 기원에 대한 정리: [DMA: RFM modelling](https://dma.org.uk/article/use-rfm-modelling-to-generate-successful-customer-segments)
+- Norman B. Ryder, "The Cohort as a Concept in the Study of Social Change", *American Sociological Review* 30(6) (1965), 843–861. [재수록본 정보](https://ideas.repec.org/h/spr/sprchp/978-1-4613-8536-3_2.html)
+- Donald B. Rubin, "Inference and Missing Data", *Biometrika* 63(3) (1976), 581–592. https://doi.org/10.2307/2335739 · 1975년 보고서판 초록: [ETS RB-75-14](https://www.ets.org/research/policy_research_reports/publications/report/1975/hrri.html). 결측 분류 해설: [Stef van Buuren, *Flexible Imputation of Missing Data*, 1.2절](https://stefvanbuuren.name/fimd/sec-MCAR.html)
+- RFM의 역사: Arthur M. Hughes, *Strategic Database Marketing* (1994); Bult & Wansbeek, "Optimal Selection for Direct Mail", *Marketing Science* 14(4) (1995), 378–394. https://doi.org/10.1287/mksc.14.4.378. 기원에 대한 정리: [DMA: RFM modelling](https://dma.org.uk/article/use-rfm-modelling-to-generate-successful-customer-segments)
 - NumPy 1.0 발표 (2006): [NumPy 1.0 release announcement](https://mail.python.org/pipermail/python-list/2006-October/369969.html), [History of NumPy](https://numpy.org/history/)
 - pandas의 시작: [Wes McKinney, About](https://wesmckinney.com/about.html)
 - 무작위 배정 실험: Ronald A. Fisher, *The Design of Experiments* (Oliver and Boyd, 1935)
@@ -1542,8 +1777,8 @@ README.md에 비즈니스 인사이트를 3가지 이상 쓰고, 각 인사이�
 **시각화의 역사 출처**
 
 - Michael Friendly & Daniel J. Denis, [Milestones in the history of thematic cartography, statistical graphics, and data visualization](http://www.datavis.ca/milestones/). Playfair, Herschel, Snow, Nightingale, Minard, Loua, Galton, Pearson의 연대
-- F. J. Anscombe, "Graphs in Statistical Analysis", *The American Statistician* 27 (1973). https://doi.org/10.1080/00031305.1973.10478966 · [Wikipedia: Anscombe's quartet](https://en.wikipedia.org/wiki/Anscombe%27s_quartet)
-- William S. Cleveland & Robert McGill, "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods", *Journal of the American Statistical Association* 79 (1984). https://doi.org/10.1080/01621459.1984.10478080
+- F. J. Anscombe, "Graphs in Statistical Analysis", *The American Statistician* 27(1) (1973), 17–21. https://doi.org/10.1080/00031305.1973.10478966 · [Wikipedia: Anscombe's quartet](https://en.wikipedia.org/wiki/Anscombe%27s_quartet)
+- William S. Cleveland & Robert McGill, "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods", *Journal of the American Statistical Association* 79(387) (1984), 531–554. https://doi.org/10.1080/01621459.1984.10478080
 - Edward R. Tufte, *The Visual Display of Quantitative Information* (Graphics Press, 1983)
 - Leland Wilkinson, *The Grammar of Graphics* (Springer, 1999)
 - Matplotlib의 시작: [Matplotlib: History](https://matplotlib.org/stable/project/history.html)
