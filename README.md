@@ -101,6 +101,8 @@
   - [Spearman (1904): 값 대신 순위로 잰다](#spearman-1904-값-대신-순위로-잰다)
   - [Anscombe (1973): 계산과 그림을 함께 본다](#anscombe-1973-계산과-그림을-함께-본다)
   - [Tukey (1971 예비판): 1.5배는 1배와 2배 사이에서 나왔다](#tukey-1971-예비판-15배는-1배와-2배-사이에서-나왔다)
+  - [고객 세분화 계보: 이 과제의 방법은 어디쯤인가](#고객-세분화-계보-이-과제의-방법은-어디쯤인가)
+  - [규칙 점수의 한계를 푸는 후속 방법: 확률 모형과 딥러닝](#규칙-점수의-한계를-푸는-후속-방법-확률-모형과-딥러닝)
   - [원문을 확인하지 못한 자료](#원문을-확인하지-못한-자료)
 - [참고 자료](#참고-자료)
 
@@ -417,6 +419,7 @@ codyssey_A1-1/
 ├── docs/
 │   ├── A1-1.pdf                 # 과제 명세
 │   └── figures/                 # README 개념 설명용 그림과 생성 스크립트 (가상 데이터)
+│                                #   make_figures.py: fig01 ~ fig07, make_lineage.py: fig08 고객 세분화 계보
 ├── pyproject.toml, uv.lock      # uv 프로젝트 설정
 ├── README.md
 └── STUDY.md                     # 학습 가이드: 공식, 숫자 예시, 공부 순서
@@ -1406,7 +1409,7 @@ Cleveland와 McGill(1984)은 사람에게 그래프를 보여 주고 값을 읽�
 
 ![파레토 곡선](docs/figures/fig06_pareto.png)
 
-**RFM의 한계**: 과거 거래만 보고 앞으로의 행동을 직접 예측하지는 않는다. 또 점수 구간과 세그먼트 규칙은 분석가가 정하는 것이라, 규칙을 바꾸면 세그먼트 크기가 달라진다. 이후 머신러닝 과제에서 이런 규칙 대신 군집화(clustering)로 고객을 나누는 방법을 배운다.
+**RFM의 한계**: 과거 거래만 보고 앞으로의 행동을 직접 예측하지는 않는다. 또 점수 구간과 세그먼트 규칙은 분석가가 정하는 것이라, 규칙을 바꾸면 세그먼트 크기가 달라진다. 이후 머신러닝 과제에서 이런 규칙 대신 군집화(clustering)로 고객을 나누는 방법을 배운다. 규칙 점수가 고객 세분화 방법들 가운데 어디에 있고, 군집·확률 모형·딥러닝이 무엇을 더하는지는 [고객 세분화 계보](#고객-세분화-계보-이-과제의-방법은-어디쯤인가)에 정리했다.
 
 ### 8. 코호트: 시간이 지나도 다시 오는가
 
@@ -1652,7 +1655,12 @@ README.md에 비즈니스 인사이트를 3가지 이상 쓰고, 각 인사이�
 | [Spearman (1904)](#spearman-1904-값-대신-순위로-잰다) | Spearman 순위 상관 직접 구현 | 확인 (2010년 재수록본) |
 | [Anscombe (1973)](#anscombe-1973-계산과-그림을-함께-본다) | 그래프로 확인, 이상치 정체 확인, 로그 변환 | 확인 (스캔본) |
 | [Tukey (1971 예비판, 1977)](#tukey-1971-예비판-15배는-1배와-2배-사이에서-나왔다) | 박스플롯, 1.5 × IQR | 1971 예비판만 확인 |
-| [그 밖의 자료](#원문을-확인하지-못한-자료) | 결측 분류, 코호트, RFM, 그래프 읽기 순서 | 원문 확인 못 함 |
+| [MacQueen (1967)](#고객-세분화-계보-이-과제의-방법은-어디쯤인가) | 계보 비교: k-means 군집 (이 과제에서는 쓰지 않음) | 확인 (강의 자료로 올라온 스캔본) |
+| [Fader·Hardie·Lee (2005), BG/NBD](#고객-세분화-계보-이-과제의-방법은-어디쯤인가) | 계보 비교: 확률 모형, CDNOW 성적표 | 확인 (저자 공개 출판본 PDF) |
+| [Fader·Hardie·Lee (2005), RFM and CLV](#고객-세분화-계보-이-과제의-방법은-어디쯤인가) | 계보 비교: R·F·M으로 미래 가치 예측 | 확인 (저자 공개 작업 논문 2005년 2월판) |
+| [Chamberlain 외 (2017)](#규칙-점수의-한계를-푸는-후속-방법-확률-모형과-딥러닝) | 후속 방법: 지도학습 + 임베딩 | 확인 (arXiv) |
+| [Wang 외 (2019)](#규칙-점수의-한계를-푸는-후속-방법-확률-모형과-딥러닝) | 후속 방법: 심층 신경망 + ZILN | 확인 (arXiv) |
+| [그 밖의 자료](#원문을-확인하지-못한-자료) | 결측 분류, 코호트, RFM, 그래프 읽기 순서, Pareto/NBD, Online Retail 소개 논문 | 원문 확인 못 함 |
 
 ### Pearson (1896): 상관계수를 "곱의 합"으로 정하다
 
@@ -1738,6 +1746,112 @@ Galton은 부모와 자녀의 키처럼 "함께 변하는 정도"라는 생각�
 - 이 과제의 거래 금액은 1.5 × IQR 밖이 **8.19%** 로, 어림값 0.5%의 16배다. "이 데이터는 고르게 생긴 데이터가 아니라 꼬리가 아주 길다"는 신호이고, 이상치를 지우지 않고 정체부터 확인한 이유다([개념 설명 3](#3-이상치-지우기-전에-정체부터-본다)).
 - 예비판의 이름과 1977년 책의 이름은 다르다. 이 문서의 개념 설명 3은 흔히 인용되는 1977년 책의 구분(1.5 × IQR 밖 "outside", 3 × IQR 밖 "far out")을 따랐다. 1977년 책의 원문 문장은 확인하지 못했다.
 
+### 고객 세분화 계보: 이 과제의 방법은 어디쯤인가
+
+이 과제가 푸는 문제는 "고객 5,832명 중 누구를 어떻게 대할까"다. 같은 문제를 사람들은 네 갈래로 풀어 왔다. 아래 그림에서 빨간 굵은 상자가 이 과제의 위치다.
+
+![고객 세분화 계보](docs/figures/fig08_segmentation_lineage.png)
+
+(그림 생성: [docs/figures/make_lineage.py](docs/figures/make_lineage.py). 데이터를 쓰지 않는 연표 그림이고, 연도와 이름은 아래 표에서 원문이나 서지로 확인한 것만 넣었다.)
+
+| 갈래 | 고객을 나누는 방법 | 대표 | 원문 확인 |
+|---|---|---|---|
+| ① 규칙·점수 | 사람이 정한 구간과 규칙으로 점수를 매겨 나눈다 | RFM 5단계 점수 (Hughes 1994; Bult & Wansbeek 1995), **이 과제** | 원문 확인 못 함 ([아래](#원문을-확인하지-못한-자료)) |
+| ② 군집 | 컴퓨터가 "가까운 고객끼리" 묶음을 찾는다 | k-means (MacQueen 1967), RFM + k-means (Chen 외 2012) | MacQueen 확인, Chen 외는 서지만 확인 |
+| ③ 확률 모형 (BTYD) | "고객은 떠나기 전까지 일정한 속도로 산다"는 이야기를 식으로 세워 앞으로 몇 번 살지 예측한다 | Pareto/NBD (Schmittlein 외 1987), BG/NBD (Fader·Hardie·Lee 2005), RFM → CLV (Fader·Hardie·Lee 2005) | BG/NBD, RFM → CLV 확인, Pareto/NBD는 원문 확인 못 함 |
+| ④ 지도학습·딥러닝 | 과거 정답(다음 해 구매액, 이탈 여부)을 보고 많은 피처에서 예측 규칙을 배운다 | 랜덤 포레스트 + 임베딩 (Chamberlain 외 2017), 심층 신경망 + ZILN 손실 (Wang 외 2019) | 확인 |
+
+BTYD는 "Buy Till You Die(죽을 때까지 산다)"의 줄임말로, ③ 갈래 모형들을 묶어 부르는 이름이다. 또 Pareto/NBD의 Pareto는 [파레토 법칙](#7-rfm-누가-단골인가)(80/20)이 아니라 같은 사람 이름을 딴 **확률 분포**의 이름이다.
+
+**① 규칙·점수: 이 과제가 있는 곳**
+
+- 이 과제는 R·F·M을 각각 순위로 5등분해 1 ~ 5점을 주고, "R·F·M 모두 4 이상이면 VIP" 같은 규칙 6개를 위에서부터 적용했다([개념 설명 7](#7-rfm-누가-단골인가)).
+- 장점은 계산이 쉽고 설명하기 쉽다는 것이다. VIP 1,274명(21.8%)이 매출 69.1%를 낸다는 결과를 누구나 표 하나로 확인할 수 있다.
+- 약점은 두 가지다. 구간과 규칙을 사람이 정하므로 규칙을 바꾸면 세그먼트 크기가 바뀐다. 그리고 "지금까지 어땠나"만 말하고 "앞으로 몇 번 살까"는 말하지 않는다.
+
+**② 군집: 규칙 대신 컴퓨터가 묶음을 찾는다**
+
+**J. MacQueen, "Some Methods for Classification and Analysis of Multivariate Observations," *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*, Vol. 1 (1967), 281–297.** (확인한 사본: [카네기멜런대 강의 자료로 올라온 스캔본](https://www.cs.cmu.edu/~bhiksha/courses/mlsp.fall2010/class14/macqueen.pdf))
+
+> "The process, which is called 'k-means,' appears to give partitions which are reasonably efficient in the sense of within-class variance." (p. 281)
+
+- k-means는 묶음 수 k를 정하면, 각 묶음 안의 퍼짐(분산)이 작아지도록 고객을 나눈다. 같은 묶음 안의 고객끼리 R·F·M 값이 비슷해진다는 뜻이다.
+- 이 과제의 규칙과 비교하면: 규칙은 "R 4점 이상"처럼 사람이 경계를 긋고, k-means는 데이터가 경계를 정한다. 대신 k(묶음 수)는 여전히 사람이 정하고, 나온 묶음에 "VIP" 같은 이름을 붙이는 것도 사람이 한다.
+- **스케일링이 꼭 필요하다.** k-means는 거리로 묶으므로, 단위가 큰 Monetary(파운드)가 거리를 거의 다 차지하면 사실상 금액만으로 나누게 된다. 이 과제에서 R·F·M이 고객 간 거리에서 차지하는 비중을 재 본 것([개념 설명 5-1](#5-1-스케일링-언제-어떤-방법을-쓰나))이 바로 군집으로 넘어가기 위한 준비다. 로그 → 표준화하면 33 : 33 : 33으로 세 값이 같은 몫을 갖는다.
+- **D. Chen, S. L. Sain, K. Guo, "Data mining for the online retail industry: A case study of RFM model-based customer segmentation using data mining," *Journal of Database Marketing & Customer Strategy Management* 19(3) (2012), 197–208.** 이 과제 데이터의 앞선 판(Online Retail, 2010-12 ~ 2011-12)을 처음 소개한 논문으로, [UCI 데이터 페이지](https://archive.ics.uci.edu/dataset/352/online+retail)에서 서지를 확인했다. RFM 값에 k-means를 쓴 사례로 알려져 있으나 본문은 **원문 확인 못 함**이라 결과 숫자는 옮기지 않는다.
+
+**③ 확률 모형 (BTYD): "앞으로 몇 번 살까"를 식으로 예측한다**
+
+**P. S. Fader, B. G. S. Hardie, K. L. Lee, "'Counting Your Customers' the Easy Way: An Alternative to the Pareto/NBD Model," *Marketing Science* 24(2) (2005), 275–284.** https://doi.org/10.1287/mksc.1040.0098 (확인한 사본: [저자 공개 PDF](http://www.brucehardie.com/papers/018/fader_et_al_mksc_05.pdf))
+
+- 이 논문이 앞선 Pareto/NBD(Schmittlein 외 1987)를 이렇게 요약한다. 고객은 활동하는 동안 일정한 속도로(하지만 우연히 들쭉날쭉하게) 사다가, 어느 순간 떠난다. 그런데 **언제 떠났는지는 데이터에 보이지 않는다**(p. 275). 이 과제의 At Risk 826명(평균 366일 구매 없음)이 떠난 건지 잠시 쉬는 건지 모르는 것과 같은 문제다.
+- Pareto/NBD는 계산이 어려워 널리 쓰이지 못했다. BG/NBD는 이야기를 한 군데만 바꿨다.
+
+> "If we assume instead that dropout occurs immediately after a purchase, we can model this process using the beta-geometric (BG) model." (p. 276)
+
+- "떠나는 일은 아무 때나가 아니라 **구매 직후에만** 일어난다"고 가정을 바꾸자, 논문 초록의 말대로 엑셀로도 계산할 수 있을 만큼 쉬워졌다(p. 275).
+- 입력은 고객마다 숫자 세 개뿐이다. 관측 기간 안의 재구매 횟수(이 과제의 Frequency와 비슷), 마지막 구매 시점(Recency와 같은 정보), 관측 기간 길이. 이 과제가 이미 계산한 값으로 바로 돌릴 수 있는 모형이라는 뜻이다.
+
+**P. S. Fader, B. G. S. Hardie, K. L. Lee, "RFM and CLV: Using Iso-Value Curves for Customer Base Analysis," *Journal of Marketing Research* 42(4) (2005), 415–430.** https://doi.org/10.1509/jmkr.2005.42.4.415 (확인한 사본: [저자 공개 작업 논문 2005년 2월판](http://www.brucehardie.com/papers/rfm_clv_2005-02-16.pdf). 아래 쪽 번호는 작업 논문 기준이라 학술지 쪽 번호와 다르다)
+
+> "But in order to be true to the notion of CLV, our measures should look to the future, not the past." (p. 1)
+
+- CLV(고객 생애 가치)는 "이 고객이 **앞으로** 가져다줄 돈"이다. 이 과제의 Monetary(지난 2년 순 구매 금액)는 과거 값이다. 이 논문은 R·F·M 세 값만 넣어 미래 가치를 계산하는 식을 만들었다.
+- 초록에서는 과거 기록이 서로 달라도 **미래 가치가 같은 고객끼리 묶는 선(iso-value curve, 등가치 곡선)** 을 제안한다(초록). 지도의 등고선처럼, R·F 평면 위에 "가치가 같은 점"을 이은 선이다. 이 과제의 R × F 히트맵([실행 증거](#실행-증거-노트북과-결과-파일))에 사람이 정한 칸 대신 이 선을 그어 나누는 셈이다.
+- 주의: 이 논문의 Monetary는 **주문 1번의 평균 금액**이다(p. 1). 이 과제의 Monetary는 **합계**(순 구매 금액)라서, Frequency와 겹치는 정보가 들어 있다. 이 과제에서 Frequency–Monetary의 Spearman이 0.86으로 높은 이유 중 하나다.
+
+**공인 데이터에서 확인한 성적 (CDNOW 데이터, Fader·Hardie·Lee 2005의 7절)**
+
+온라인 음반 가게 CDNOW에서 1997년 1분기에 처음 산 고객 중 2,357명을 뽑아, 앞 39주로 모형을 맞추고 뒤 39주(40 ~ 78주)를 예측했다.
+
+| 확인한 값 | 실제 | BG/NBD | Pareto/NBD | 출처 |
+|---|---|---|---|---|
+| 앞 39주에 재구매가 0번이던 1,411명이 뒤 39주에 산 평균 횟수 | 0.24 | 0.23 | 0.14 | p. 281 |
+| 뒤 39주 고객별 예측 횟수와 실제 횟수의 상관 | (기준) | 0.626 | 0.630 | p. 282, 표 3 |
+| 뒤 39주 누적 거래 수 예측 | (기준) | 4% 적게 예측 | 2% 적게 예측 | p. 281 |
+
+- 0.24는 "앞에서 한 번도 안 다시 산 사람도 39주에 평균 0.24번은 산다"는 뜻이다. 이런 고객은 이 과제 규칙으로는 Churned(F 2점 이하, 평균 1.3회)에 들어가지만, 확률 모형은 "완전히 떠난 것은 아니다"를 숫자로 말해 준다.
+- 상관 0.63은 고객 한 명 한 명을 맞히기는 여전히 어렵다는 뜻이기도 하다. 전체 합계(누적 거래 수)는 2 ~ 4% 차이로 잘 맞지만, 개인 예측은 흩어진다.
+
+### 규칙 점수의 한계를 푸는 후속 방법: 확률 모형과 딥러닝
+
+**이 과제 숫자로 본 규칙 점수의 한계**
+
+- **같은 점수 칸 안의 차이를 못 본다.** 이 과제의 이탈 예측 표에서, 최근성 1분위(가장 최근에 산 고객)도 24.7%가 다음 90일에 사지 않았고, 5분위(가장 오래전)도 13.7%(100 − 86.3)는 다시 샀다(노트북 9-1절). 점수는 "이탈할 비율이 높은 칸"까지는 알려 주지만, 칸 안에서 누가 떠날지는 모른다.
+- **미래를 직접 예측하지 않는다.** At Risk 826명에게 쿠폰을 보낼지 정하려면 "이 중 몇 명이 아직 살아 있는 고객인가"가 필요한데, 규칙은 이 값을 주지 않는다. 위 ③의 확률 모형은 고객마다 "아직 활동 중일 확률"을 계산한다.
+- **R·F·M 말고 다른 정보를 못 쓴다.** 이 과제의 이탈 피처 표에는 `n_products`, `cancel_ratio`, `is_uk` 등 8개 피처가 있는데, RFM 규칙은 이 중 3개만 쓴다.
+
+**후속 방법과 대표 모델**
+
+| 방법 | 무엇을 더 하나 | 확인한 성적 (원 논문) | 이 과제에 쓰려면 |
+|---|---|---|---|
+| BG/NBD (Fader·Hardie·Lee 2005) | R·F와 관측 기간만으로 앞으로의 구매 횟수와 "아직 활동 중일 확률" 예측 | CDNOW: 재구매 0번 고객의 실제 0.24회를 0.23회로 예측 (p. 281) | 이미 계산한 R·F로 바로 가능. 단, 매개변수 추정(최대가능도)을 직접 구현해야 한다 |
+| RFM → CLV, 등가치 곡선 (Fader·Hardie·Lee 2005) | BG/NBD 계열 + 금액 모형으로 미래 가치(돈)를 예측 | 원 논문 성적표는 옮기지 않음 | Monetary를 주문당 평균 금액으로 다시 계산해야 한다 |
+| 랜덤 포레스트 + 고객 임베딩 (Chamberlain 외 2017, ASOS) | 손으로 만든 피처 132개 + 상품 조회 기록에서 배운 피처 | ASOS 자체 데이터: 이탈 AUC 0.798, 1년 가치 Spearman 0.56 (3.5절) | scikit-learn 금지라 이 과제 범위 밖. 다음 머신러닝 과제에서 |
+| 심층 신경망 + ZILN 손실 (Wang 외 2019, Google) | "다시 안 올 확률"과 "온다면 얼마 쓸지"를 한 번에 예측 | Kaggle Acquire Valued Shoppers: 같은 신경망에서 손실만 바꿔도 Spearman이 평균 48.0% 높아짐 (5.1절) | 신규 고객용이라 첫 구매 정보가 피처가 된다 |
+
+**B. P. Chamberlain, Â. Cardoso, C. H. B. Liu, R. Pagliari, M. P. Deisenroth, "Customer Lifetime Value Prediction Using Embeddings," KDD 2017.** https://doi.org/10.1145/3097983.3098123 (확인한 사본: [arXiv:1703.02596](https://arxiv.org/abs/1703.02596))
+
+> "However, handcrafted features introduce a human bottleneck, can be difficult to maintain and often fail to utilise the full richness of the data." (p. 1)
+
+- 사람이 피처를 하나하나 만드는 방식(이 과제의 R·F·M, 이탈 피처 8개가 그렇다)은 사람이 병목이 되고, 데이터의 정보를 다 쓰지 못한다는 지적이다. 그래서 상품 조회 기록에서 고객을 숫자 벡터(임베딩)로 바꾸는 방법을 더했다.
+- 정직한 한계: 같은 논문 그림 8의 세로축(눈금 −0.001 ~ 0.003)을 보면 임베딩을 더해 올라간 AUC는 0.003을 넘지 않는다(p. 7). 0.798에 0.003을 더하는 정도라, 손으로 만든 피처가 이미 대부분의 신호를 잡고 있다는 뜻이기도 하다.
+
+**X. Wang, T. Liu, J. Miao, "A Deep Probabilistic Model for Customer Lifetime Value Prediction," arXiv:1912.07753 (2019).** (확인한 사본: [arXiv](https://arxiv.org/abs/1912.07753))
+
+> "The BTYD model family does not apply to new customers because it uses frequency and recency to differentiate customers." (pp. 1–2)
+
+- 처음 산 고객은 모두 Frequency 1, Recency도 거의 같아서 ③ 확률 모형으로는 구별이 안 된다. 그래서 첫 구매 상품·금액 같은 다른 정보를 넣는 신경망을 썼다.
+- ZILN은 "0원(다시 안 옴)일 확률"과 "온다면 금액이 로그정규분포를 따른다"를 합친 손실이다. 이 과제에서 본 두 현상, 곧 **한 번 사고 안 오는 고객이 많다**(Churned 1,507명, 25.8%)와 **금액 꼬리가 아주 길다**(1.5 × IQR 밖 8.19%, 로그를 씌워야 모양이 고르게 됨)를 그대로 모형에 넣은 것이다.
+- 5.1절 표 1에서 한 회사(번호 10000)는 손실을 평균제곱오차에서 ZILN으로 바꾸자 Spearman이 0.062에서 0.311로 올랐다(p. 9).
+
+**정직한 한계**
+
+- 위 성적들은 서로 다른 데이터(CDNOW, ASOS 자체 데이터, Kaggle)에서 나왔다. 숫자끼리 비교해 "어느 방법이 몇 점 더 좋다"고 말할 수 없고, 이 과제 데이터에서 같은 성적이 나온다는 보장도 없다.
+- BTYD는 "떠나기 전까지 일정한 속도로 산다"를 가정한다. 이 데이터의 대량 도매 고객(11월에 몰아서 주문하는 계절성, [주요 분석 결과](#주요-분석-결과))은 이 가정과 맞지 않을 수 있다.
+- 딥러닝은 피처와 데이터가 많아야 힘을 쓴다. 이 과제의 거래 데이터에는 고객 속성(도매·개인 구분 등)이 없고, 상품 데이터와 연결 키도 없어서([다음 단계](#다음-단계-머신러닝으로-확장)) 지금은 ② 군집과 ③ 확률 모형이 현실적인 다음 단계다.
+- 이 과제는 명세상 scikit-learn을 쓸 수 없고 모델을 만들지 않으므로, 위 방법은 **구현하지 않았다.** 비교 대상과 다음 과제의 방향으로만 소개한다.
+
 ### 원문을 확인하지 못한 자료
 
 아래 자료는 무료 원문을 구하지 못해 **원문 확인 못 함**이다. 인용 없이 이 과제와의 관계만 적는다.
@@ -1745,6 +1859,8 @@ Galton은 부모와 자녀의 키처럼 "함께 변하는 정도"라는 생각�
 - **D. B. Rubin, "Inference and Missing Data," *Biometrika* 63(3) (1976), 581–592.** 결측을 "왜 비었나"로 나누는 틀의 출발점이다. 원문은 확인하지 못했고, 같은 내용의 1975년 ETS 연구 보고서([RB-75-14](https://www.ets.org/research/policy_research_reports/publications/report/1975/hrri.html)) 초록만 확인했다. 초록의 요지는 "결측이 **무작위(missing at random)** 라는 조건이 맞으면, 값이 비게 된 과정을 따로 모형에 넣지 않고 관측된 값만으로 추론해도 된다"는 것이다. 이 과제에서 상품명 결측을 같은 상품 코드로 채우고, 고객 번호 결측은 원인을 알 수 없어 채우지 않은 판단이 이 구분에서 나왔다([개념 설명 2](#2-결측치-왜-비었는지부터-생각한다)). 결측이 완전 무작위(MCAR)인지 통계적으로 검정하는 방법(Little, 1988)은 이 과제에서 쓰지 않았다.
 - **N. B. Ryder, "The Cohort as a Concept in the Study of Social Change," *American Sociological Review* 30(6) (1965), 843–861.** 같은 시기에 같은 일을 겪은 집단(코호트)을 단위로 변화를 보자는 제안이다. 이 과제의 첫 구매 월별 재구매율 히트맵([개념 설명 8](#8-코호트-시간이-지나도-다시-오는가))이 이 생각을 쓴다.
 - **A. M. Hughes, *Strategic Database Marketing* (1994); J. R. Bult & T. Wansbeek, "Optimal Selection for Direct Mail," *Marketing Science* 14(4) (1995), 378–394.** RFM을 5단계 점수로 쓰는 방식과, 우편 발송 대상을 통계 모형으로 고르는 문제를 다룬다. 이 과제의 RFM 5분위 점수와 세그먼트 규칙([개념 설명 7](#7-rfm-누가-단골인가))의 배경이다.
+- **D. C. Schmittlein, D. G. Morrison, R. Colombo, "Counting Your Customers: Who Are They and What Will They Do Next?" *Management Science* 33(1) (1987), 1–24.** Pareto/NBD 모형의 원 논문이다. 무료 원문을 구하지 못했다. 모형의 내용은 원문을 확인한 Fader·Hardie·Lee (2005)의 요약을 따랐다([고객 세분화 계보](#고객-세분화-계보-이-과제의-방법은-어디쯤인가)).
+- **D. Chen, S. L. Sain, K. Guo, "Data mining for the online retail industry: A case study of RFM model-based customer segmentation using data mining," *Journal of Database Marketing & Customer Strategy Management* 19(3) (2012), 197–208.** 이 과제 데이터의 앞선 판(Online Retail)을 소개한 논문이다. 서지는 [UCI 데이터 페이지](https://archive.ics.uci.edu/dataset/352/online+retail)에서 확인했지만, 저자 공개본 사이트가 이 작업 환경에서 열리지 않아 본문은 확인하지 못했다.
 - **W. S. Cleveland & R. McGill, "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods," *Journal of the American Statistical Association* 79(387) (1984), 531–554.** 위치 > 길이 > 각도 > 면적 > 색 순서로 정확하게 읽힌다는 실험이다. 파이 대신 막대를 쓰고 히트맵에 숫자를 적은 이유다([개념 설명 6](#6-시각화-질문에-맞는-그래프-고르기)). 공개된 강의용 사본이 있으나 이 작업 환경에서 접속되지 않아 확인하지 못했다.
 
 ## 참고 자료
@@ -1769,6 +1885,7 @@ Galton은 부모와 자녀의 키처럼 "함께 변하는 정도"라는 생각�
 - Norman B. Ryder, "The Cohort as a Concept in the Study of Social Change", *American Sociological Review* 30(6) (1965), 843–861. [재수록본 정보](https://ideas.repec.org/h/spr/sprchp/978-1-4613-8536-3_2.html)
 - Donald B. Rubin, "Inference and Missing Data", *Biometrika* 63(3) (1976), 581–592. https://doi.org/10.2307/2335739 · 1975년 보고서판 초록: [ETS RB-75-14](https://www.ets.org/research/policy_research_reports/publications/report/1975/hrri.html). 결측 분류 해설: [Stef van Buuren, *Flexible Imputation of Missing Data*, 1.2절](https://stefvanbuuren.name/fimd/sec-MCAR.html)
 - RFM의 역사: Arthur M. Hughes, *Strategic Database Marketing* (1994); Bult & Wansbeek, "Optimal Selection for Direct Mail", *Marketing Science* 14(4) (1995), 378–394. https://doi.org/10.1287/mksc.14.4.378. 기원에 대한 정리: [DMA: RFM modelling](https://dma.org.uk/article/use-rfm-modelling-to-generate-successful-customer-segments)
+- 고객 세분화 계보: J. MacQueen, "Some Methods for Classification and Analysis of Multivariate Observations", *Proc. Fifth Berkeley Symposium on Mathematical Statistics and Probability* Vol. 1 (1967), 281–297. [강의 자료 보관 스캔본](https://www.cs.cmu.edu/~bhiksha/courses/mlsp.fall2010/class14/macqueen.pdf) · D. C. Schmittlein, D. G. Morrison, R. Colombo, "Counting Your Customers", *Management Science* 33(1) (1987), 1–24. https://doi.org/10.1287/mnsc.33.1.1 · P. S. Fader, B. G. S. Hardie, K. L. Lee, "'Counting Your Customers' the Easy Way", *Marketing Science* 24(2) (2005), 275–284. https://doi.org/10.1287/mksc.1040.0098 · [저자 공개 PDF](http://www.brucehardie.com/papers/018/fader_et_al_mksc_05.pdf) · P. S. Fader, B. G. S. Hardie, K. L. Lee, "RFM and CLV: Using Iso-Value Curves for Customer Base Analysis", *Journal of Marketing Research* 42(4) (2005), 415–430. https://doi.org/10.1509/jmkr.2005.42.4.415 · [작업 논문 PDF](http://www.brucehardie.com/papers/rfm_clv_2005-02-16.pdf) · D. Chen, S. L. Sain, K. Guo (2012), *Journal of Database Marketing & Customer Strategy Management* 19(3), 197–208. https://doi.org/10.1057/dbm.2012.17 · B. P. Chamberlain 외, "Customer Lifetime Value Prediction Using Embeddings", KDD 2017. [arXiv:1703.02596](https://arxiv.org/abs/1703.02596) · X. Wang, T. Liu, J. Miao, "A Deep Probabilistic Model for Customer Lifetime Value Prediction" (2019). [arXiv:1912.07753](https://arxiv.org/abs/1912.07753)
 - NumPy 1.0 발표 (2006): [NumPy 1.0 release announcement](https://mail.python.org/pipermail/python-list/2006-October/369969.html), [History of NumPy](https://numpy.org/history/)
 - pandas의 시작: [Wes McKinney, About](https://wesmckinney.com/about.html)
 - 무작위 배정 실험: Ronald A. Fisher, *The Design of Experiments* (Oliver and Boyd, 1935)
