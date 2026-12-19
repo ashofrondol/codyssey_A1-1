@@ -1,8 +1,6 @@
 # A1-1 : 쇼핑몰에서 누가 자주 오고 많이 사는지 분석해서 단골 찾기
 
 > 분야: AI/SW 심화 · 데이터 분석 · 학습시간: 60시간 · 필수
->
-> 과제 명세 원문: [docs/A1-1.pdf](docs/A1-1.pdf)
 
 ## 목차
 
@@ -419,7 +417,6 @@ codyssey_A1-1/
 ├── outputs/                     # 노트북이 저장한 그림 11장 + 인터랙티브 차트(rfm_interactive.html) + 실행 기록(run_log.txt)
 ├── data/                        # 원본 데이터. 용량과 라이선스 때문에 git에서 제외
 ├── docs/
-│   ├── A1-1.pdf                 # 과제 명세
 │   └── figures/                 # README 개념 설명용 그림과 생성 스크립트 (가상 데이터)
 │                                #   make_figures.py: fig01 ~ fig07, make_lineage.py: fig08 고객 세분화 계보
 ├── pyproject.toml, uv.lock      # uv 프로젝트 설정
@@ -1896,7 +1893,7 @@ README.md에 비즈니스 인사이트를 3가지 이상 쓰고, 각 인사이�
 
 ## 참고 자료
 
-- 과제 명세: [docs/A1-1.pdf](docs/A1-1.pdf)
+- 과제 명세: Codyssey 과제 원문 (저장소에 올리지 않음)
 
 **사용한 데이터**
 
