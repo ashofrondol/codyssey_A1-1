@@ -83,10 +83,10 @@
 - (실행) At Risk 대상 → 과거 구매 상품의 재입고·신상품 안내와 복귀 쿠폰 발송 → 이 중 10%(약 83명)만 돌아와도, 평균 순 구매 금액 1,740파운드 수준의 고객을 되찾는다.
 - (검증) 반증 가능성: 도매 고객이 폐업했거나 거래처를 바꾼 것이라면 쿠폰은 효과가 없다. 이탈 사유를 알려면 고객 설문이나 경쟁사 가격 데이터가 필요하다.
 
-**인사이트 3. 매출은 9\~11월에 몰리지만, 12월 첫 구매 고객은 거의 돌아오지 않는다**
+**인사이트 3. 매출은 9\~11월에 몰리고, 12월 첫 구매 고객의 재구매율은 조금 낮다**
 
-- (근거) 2011년 1\~11월 매출의 40.5%가 9\~11월에 나왔고, 11월 매출은 2월의 2.86배다(위 월별 매출 라인차트). 2010년 12월에 처음 산 고객 76명의 1\~6개월 뒤 재구매율은 평균 7.9%로, 다른 달 코호트 평균 19.6%의 절반도 안 된다(아래 코호트 히트맵).
-- (실행) 11\~12월 첫 구매 고객 대상 → 첫 구매 후 30일 안에 1월용 재구매 쿠폰과 비시즌 상품 안내 발송 → 이 코호트의 재구매율을 다른 달 수준(약 20%)으로 끌어올린다. 재고와 광고는 9월 이전에 준비한다.
+- (근거) 2011년 1\~11월 매출의 40.5%가 9\~11월에 나왔고, 11월 매출은 2월의 2.86배다(위 월별 매출 라인차트). 2010년 12월에 처음 산 76명의 2011년 1\~6월 재구매율은 월평균 7.9%다(아래 코호트 히트맵). 같은 기간 2010년 9\~11월 코호트는 9.8\~11.4%였다. 조금 낮지만 76명뿐이라 우연일 수 있다. 다른 달 코호트의 1\~6개월 뒤 평균 19.6%에는 성수기가 섞여 있어 바로 비교할 수 없다.
+- (실행) 11\~12월 첫 구매 고객 대상 → 첫 구매 후 30일 안에 1월용 재구매 쿠폰과 비시즌 상품 안내 발송 → 이 코호트의 재구매율을 직전 코호트 수준(약 10\~11%)으로 끌어올린다. 재고와 광고는 9월 이전에 준비한다.
 - (검증) 12월 첫 구매 고객이 선물을 한 번 사는 개인 고객인지는 알 수 없어, 고객 유형 데이터가 추가로 필요하다. 또 12월 코호트는 2010년 한 번만 관측했으므로(2011년 12월은 9일까지만 있음) 매년 반복되는 현상인지 다음 해 데이터로 확인해야 한다.
 
 ![코호트 재구매율](outputs/bonus_cohort_heatmap.png)
@@ -134,7 +134,7 @@
 | [수학·통계 준비 6\~11: 배열, 스케일링, 인코딩](docs/03_arrays_scaling.md) | 이미지 배열, 축과 벡터 연산, 분위수 점수, 스케일링, 왜도, 인코딩, 자주 쓰는 함수 |
 | [개념 설명 1\~5: 데이터를 고치고 숫자로 바꾸기](docs/04_preprocessing.md) | 전처리 기준, 결측치, 이상치, 피처 엔지니어링, 상관, 스케일링을 왜 그렇게 했나 |
 | [개념 설명 6: 시각화](docs/05_visualization.md) | 그래프 고르기, Anscombe, 시각화의 역사 |
-| [개념 설명 7\~8: RFM과 코호트](docs/06_rfm_cohort.md) | RFM 점수와 세그먼트 규칙, 고객 세분화 계보, 코호트, 머신러닝으로 확장 |
+| [개념 설명 7\~8: RFM과 코호트](docs/06_rfm_cohort.md) | RFM 점수와 세그먼트 규칙, 코호트, 머신러닝으로 확장, 고객 세분화 계보 |
 | [데이터 사전과 명세 체크리스트](docs/07_dataset_spec.md) | 컬럼 사전, 데이터셋 후보 비교, 할 일 체크리스트, 보너스, 명세의 결과 예시 |
 | [용어 사전과 참고 자료](docs/08_glossary_references.md) | 용어 사전, 출처, 원 논문 발췌 위치와 확인 여부 |
 
@@ -197,6 +197,7 @@ codyssey_A1-1/
 ├── docs/                        # 01 ~ 08 공부용 문서
 │   └── figures/                 # 공부용 문서의 개념 그림과 생성 스크립트 (가상 데이터)
 │                                #   make_figures.py: fig01 ~ fig07, make_lineage.py: fig08 고객 세분화 계보
+├── setup.sh                     # 준비 스크립트 (source ./setup.sh)
 ├── pyproject.toml, uv.lock      # uv 프로젝트 설정
 └── README.md
 ```
@@ -251,14 +252,26 @@ Matplotlib 3.11의 `plt.imread()`는 PNG를 포함한 모든 이미지 파일을
 
 **1. 환경 준비** ([uv](https://docs.astral.sh/uv/) 사용. 분석은 Python 3.13에서 확인했다)
 
+**한 번에 준비하기 (Mac의 zsh·bash)**: 저장소 맨 위 폴더에서 실행한다.
+
+```bash
+source ./setup.sh
+```
+
+[setup.sh](setup.sh)는 [CabinMacSetupFile](https://github.com/Rara-rookie/CabinMacSetupFile)을 `~/.cache/codyssey`에 클론하고, 그 안의 `uv.sh`로 [uv](https://docs.astral.sh/uv/)를 활성화한 뒤 `uv sync --locked`로 라이브러리를 설치한다. uv가 없으면 관리자 권한 없이 `~/.local/bin`에 설치한다. Python은 `.python-version`에 적힌 버전을 uv가 받는다. 터미널 설정을 바꾸므로 `bash`가 아니라 `source`로 실행한다. 준비가 끝나면 이 문서의 `uv run ...` 명령을 그대로 쓴다. 새 터미널을 열어 `uv`를 찾지 못하면 같은 명령을 다시 실행한다.
+
+`uv.sh`는 Python 3.12와 그 pip도 준비하고, 현재 터미널에 바탕 화면으로 가는 별칭 `d`를 만든다. 잠시 꺼 둔 `python`·`pip` 별칭은 `source ./setup.sh off`로 되돌린다.
+
+uv가 이미 있으면 아래 명령만 실행해도 된다.
+
 ```bash
 uv sync
 ```
 
-**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgl1`·`libglib2.0-0t64`는 OpenCV, `libgomp1`은 병렬 계산용이다. Jupyter는 `uv run jupyter lab --no-browser --ip 0.0.0.0`로 띄우고 Mac 브라우저에서 화면에 나온 주소를 연다.
+**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgomp1`은 병렬 계산용이다. Jupyter는 `uv run jupyter lab --no-browser --ip 0.0.0.0`로 띄우고 Mac 브라우저에서 화면에 나온 주소를 연다.
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1
+sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgomp1
 ```
 
 ```bash

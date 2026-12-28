@@ -163,6 +163,18 @@
   - 메서드 이름은 명세 그대로 `handle_missing_values()`다(명세 PDF의 필수 메서드 목록과 Class 예시 모두 이 이름). 짧은 이름 `handle_missing()`으로 불러도 같은 메서드가 실행되도록 별칭을 두었다(`src/pipeline.py`).
 - [x] 주요 파라미터(예: 이상치 임계값, 결측치 대치 전략)를 메서드의 인자로 받도록 설계한다.
 
+**메서드를 이렇게 나눈 이유**
+
+| 메서드 | 맡은 일 | 바꿀 수 있는 인자 |
+|---|---|---|
+| `load_data` | 파일을 읽어 `self.df`에 담는다 | `parse_dates`, `dtype` |
+| `handle_missing_values` | 빈칸을 채운다 | `strategy`, `group_col` |
+| `detect_outliers` | 이상치 행을 찾아 돌려주기만 한다 | `threshold` |
+| `treat_outliers` | 찾은 값을 실제로 고친다 | `threshold`, `method` |
+| `calculate_rfm` | 고객별 R·F·M과 점수를 만든다 | 열 이름, `reference_date`, `n_bins`, `segment_rules` |
+
+찾기와 고치기를 나누면 고치기 전에 무엇이 바뀔지 먼저 볼 수 있다. 값을 인자로 두면 코드를 고치지 않고 열 이름과 기준만 바꿔 다른 데이터에 쓸 수 있다. 기준일을 직접 정하면 같은 날짜 기준으로 다시 비교할 수 있다.
+
 ### 3. 멀티 모달 데이터 피처 엔지니어링
 
 이미지와 텍스트처럼 바로 계산하기 어려운 데이터를 숫자 컬럼(피처, 모델이나 분석에 쓰는 특성)으로 바꾼다.
