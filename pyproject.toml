@@ -16,3 +16,7 @@ dev = [
     "jupyter>=1.1.1",
     "nbconvert>=7.17.2",
 ]
+
+[tool.uv]
+# Jupyter가 쓰는 라이브러리다. 26 버전부터 Intel Mac용 설치 파일이 없어 CMake로 빌드해야 하므로 그 전 버전을 쓴다.
+constraint-dependencies = ["argon2-cffi-bindings<26"]
